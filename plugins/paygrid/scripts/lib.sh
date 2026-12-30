@@ -10,6 +10,17 @@ now() {
   printf '%s:%s' "${t%??}" "${t#"${t%??}"}"
 }
 
+# Mã hóa chữ để đặt trong chuỗi JSON
+esc() {
+  local s
+  s=$(printf '%s' "$1" | LC_ALL=C tr -d '\000-\010\013-\037\177')
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//$'\t'/\\t}
+  s=${s//$'\n'/\\n}
+  printf '%s' "$s"
+}
+
 # Mỗi lần chỉ một tiến trình được ghi: nhiều nhân viên AI có thể ghi cùng lúc.
 khoa() {
   local i=0
@@ -40,4 +51,14 @@ ghi_chat() {
     ghi_so "{\"t\":\"ngay\",\"d\":\"$ngay\"}"
   fi
   printf 'mmo(%s);\n' "$1" >>"mmo-data/chat-$ngay.js"
+}
+
+BAI_HOC_TOI_DA=12
+
+doc_bai_hoc() { # doc_bai_hoc <nghề>... : các bài học mới nhất, mỗi bài một dòng
+  local n
+  for n in "$@"; do
+    [ -f "so-tay/bai-hoc/$n.md" ] && grep '^- ' "so-tay/bai-hoc/$n.md" | tail -n $BAI_HOC_TOI_DA
+  done
+  return 0
 }

@@ -2,4 +2,4 @@
 *.bat text eol=crlf
 *.woff2 binary
 *.png binary
-plugins/mmo/assets/BAO-CAO.html linguist-generated=true -diff
+plugins/paygrid/assets/BAO-CAO.html linguist-generated=true -diff

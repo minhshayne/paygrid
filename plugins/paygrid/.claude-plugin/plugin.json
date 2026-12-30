@@ -1,6 +1,6 @@
 {
-  "name": "mmo",
-  "version": "0.1.0",
+  "name": "paygrid",
+  "version": "0.2.0",
   "description": "CEO MMO: một CEO AI cùng đội nhân viên AI giúp bạn kiếm tiền online hợp pháp, có báo cáo dễ xem.",
   "author": { "name": "minhshayne" },
   "repository": "https://github.com/minhshayne/paygrid",

@@ -17,7 +17,7 @@ start "" "BAO-CAO.html"
 
 :lap
 echo [%date% %time:~0,5%] CEO bat dau mot luot lam viec...
-call claude -p "/mmo:start" <nul 2>mmo-data\loi.txt
+call claude -p "/paygrid:luot" <nul 2>mmo-data\loi.txt
 set MA_LOI=%errorlevel%
 type mmo-data\loi.txt
 findstr /c:"has not been trusted" mmo-data\loi.txt >nul

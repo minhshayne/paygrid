@@ -39,7 +39,9 @@ export const NHAN_VIEN = {
 
 export const tenNguoi = (ma) => NHAN_VIEN[ma] ?? (ma === 'general-purpose' || ma === 'claude' ? 'Thời vụ' : ma);
 
-const maNhanVien = (loai) => (loai || 'general-purpose').replace(/^mmo:/, '');
+export const tenNghe = (ma) => (ma === 'chung' ? 'mọi người' : tenNguoi(ma));
+
+const maNhanVien = (loai) => (loai || 'general-purpose').replace(/^[^:]+:/, '');
 
 export const ngayCua = (ts) => ts.slice(0, 10);
 
@@ -49,7 +51,7 @@ export function homNay(d = new Date()) {
 }
 
 export function docSo(dong) {
-  const so = { cauHinh: {}, ngay: [], duAn: new Map(), quyetDinh: [], yeuCau: [], tien: [], cuoi: '' };
+  const so = { cauHinh: {}, ngay: [], duAn: new Map(), quyetDinh: [], yeuCau: [], tien: [], von: [], baiHoc: [], cuoi: '' };
   const yc = new Map();
   const huy = new Map();
   for (const d of dong) {
@@ -64,6 +66,8 @@ export function docSo(dong) {
       so.yeuCau.push(y);
     } else if (d.t === 'duyet' && yc.has(d.id)) yc.get(d.id).duyet = d;
     else if (d.t === 'thu' || d.t === 'chi') so.tien.push({ ...d });
+    else if (d.t === 'von' || d.t === 'rut') so.von.push(d);
+    else if (d.t === 'baihoc') so.baiHoc.push(d);
     else if (d.t === 'huy') huy.set(d.id, d);
   }
   for (const m of so.tien) m.huy = huy.get(m.id);
@@ -100,6 +104,8 @@ export function docChat(dong, so, ngay) {
     ...so.yeuCau.map((y) => ({ ts: y.ts, suKien: `Chờ bạn ${y.id}: ${y.tieu_de}` })),
     ...so.yeuCau.filter((y) => y.duyet).map((y) => ({ ts: y.duyet.ts, suKien: `Bạn trả lời ${y.id}: ${KET_QUA[y.duyet.ket_qua]}` })),
     ...so.tien.map((m) => ({ ts: m.ts, suKien: `${m.t === 'thu' ? 'Thu' : 'Chi'} ${dong_(m.so_tien)}: ${m.noi_dung}${m.huy ? ' (đã hủy)' : ''}` })),
+    ...so.von.map((v) => ({ ts: v.ts, suKien: `Bạn ${v.t === 'von' ? 'góp vốn' : 'rút'} ${dong_(v.so_tien)}` })),
+    ...so.baiHoc.map((b) => ({ ts: b.ts, suKien: `Bài học ${b.id} cho ${tenNghe(b.cho)}: ${b.nd}` })),
   ].filter((s) => ngayCua(s.ts) === ngay);
   // sort() ổn định nên các dòng cùng giây giữ nguyên thứ tự ghi
   return [...tin.filter((t) => typeof t.nd === 'string' && t.nd.trim()), ...suKien].sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0));
@@ -127,6 +133,10 @@ export function tong(tien, loai, dau = '') {
   for (const m of tien) if (m.t === loai && !m.huy && m.ngay.startsWith(dau)) s += m.so_tien;
   return s;
 }
+
+// Tiền CEO được toàn quyền dùng
+export const quy = (so) => tong(so.tien, 'thu') - tong(so.tien, 'chi') + gop(so);
+export const gop = (so) => so.von.reduce((s, v) => s + (v.t === 'von' ? v.so_tien : -v.so_tien), 0);
 
 // Dãy cột cho biểu đồ: 30 ngày hoặc 12 tháng gần nhất
 export function chuoi(tien, kieu, nay = new Date()) {

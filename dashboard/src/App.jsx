@@ -27,7 +27,7 @@ import { Table, pixel } from '@astryxdesign/core/Table';
 import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import { BieuDo } from './BieuDo.jsx';
-import { KET_QUA, NHAN_VIEN, TRANG_THAI, chuoi, docChat, docSo, dong_, gio, homNay, napFile, ngayCua, ngayVN, tenNguoi, tong } from './kho.js';
+import { KET_QUA, NHAN_VIEN, TRANG_THAI, chuoi, docChat, docSo, dong_, gio, gop, homNay, napFile, ngayCua, ngayVN, quy, tenNghe, tenNguoi, tong } from './kho.js';
 
 const CHU_KY_DOC = 15000;
 
@@ -200,7 +200,7 @@ function TongQuan({ so, nay, cho, sangTab }) {
           {mucTieu > 0 && <ProgressBar label="Tiến độ mục tiêu tháng" isLabelHidden value={Math.min(thuThang, mucTieu)} max={mucTieu} />}
         </The>
         <The nhan="Lãi tháng này" so={dong_(thuThang - chiThang)} phu={`Chi ${dong_(chiThang)}`} />
-        <The nhan="Lãi từ đầu đến nay" so={dong_(tong(so.tien, 'thu') - tong(so.tien, 'chi'))} phu={`Doanh thu ${dong_(tong(so.tien, 'thu'))}`} />
+        <The nhan="Quỹ CEO đang có" so={dong_(quy(so))} phu={`Bạn góp ${dong_(gop(so))}, lãi từ đầu ${dong_(tong(so.tien, 'thu') - tong(so.tien, 'chi'))}`} />
       </Grid>
       <BieuDoDoanhThu so={so} nay={nay} />
       <div className="hai-cot">
@@ -279,7 +279,7 @@ function TroChuyen({ so, nay }) {
     daCuon.current = ngay;
   }, [hien.length, ngay]);
 
-  if (!ngay) return <EmptyState title="Chưa có cuộc trao đổi nào" description="Mở Claude trong thư mục này và gõ /mmo:start để CEO bắt đầu." />;
+  if (!ngay) return <EmptyState title="Chưa có cuộc trao đổi nào" description="Mở Claude trong thư mục này và gõ /paygrid:run để CEO bắt đầu." />;
   return (
     <VStack gap={4}>
       <HStack gap={3} wrap="wrap" className="thanh-loc">
@@ -351,7 +351,7 @@ function CanBan({ so, cho }) {
   return (
     <VStack gap={6}>
       {cho.length === 0 ? (
-        <EmptyState title="Không có việc nào chờ bạn" description="Khi CEO cần bạn duyệt chi hoặc làm một việc, yêu cầu sẽ hiện ở đây." />
+        <EmptyState title="Không có việc nào chờ bạn" description="Khi CEO cần bạn làm một việc hoặc góp thêm vốn, yêu cầu sẽ hiện ở đây." />
       ) : (
         <VStack gap={3}>
           <Text color="secondary">Để trả lời: bấm sao chép, mở Claude trong thư mục này rồi dán vào ô chat.</Text>
@@ -361,20 +361,20 @@ function CanBan({ so, cho }) {
                 <VStack gap={1}>
                   <HStack justify="between" align="start" gap={3}>
                     <Heading level={3}>{y.tieu_de}</Heading>
-                    {y.loai === 'chi' && <Heading level={3} className="khong-ngat">{dong_(y.so_tien)}</Heading>}
+                    {y.loai === 'von' && <Heading level={3} className="khong-ngat">{dong_(y.so_tien)}</Heading>}
                   </HStack>
                   <Text type="supporting" color="secondary">
-                    {y.id}, {y.loai === 'chi' ? 'xin duyệt chi' : 'nhờ bạn làm'}, {gio(y.ts)} ngày {ngayVN(ngayCua(y.ts))}
+                    {y.id}, {y.loai === 'von' ? 'xin góp thêm vốn' : 'nhờ bạn làm'}, {gio(y.ts)} ngày {ngayVN(ngayCua(y.ts))}
                   </Text>
                 </VStack>
                 <VanBan>{y.ly_do}</VanBan>
                 <HStack gap={2} wrap="wrap">
-                  {y.loai === 'chi' ? (
-                    <NutChep variant="primary" label="Sao chép: đồng ý" chu={`/mmo:duyet ${y.id} đồng ý`} />
+                  {y.loai === 'von' ? (
+                    <NutChep variant="primary" label="Sao chép: đồng ý" chu={`/paygrid:ceo ${y.id} đồng ý`} />
                   ) : (
-                    <NutChep variant="primary" label="Sao chép: đã làm xong" chu={`/mmo:duyet ${y.id} xong`} />
+                    <NutChep variant="primary" label="Sao chép: đã làm xong" chu={`/paygrid:ceo ${y.id} xong`} />
                   )}
-                  <NutChep label="Sao chép: từ chối" chu={`/mmo:duyet ${y.id} từ chối`} />
+                  <NutChep label="Sao chép: từ chối" chu={`/paygrid:ceo ${y.id} từ chối`} />
                 </HStack>
               </VStack>
             </Card>
@@ -389,7 +389,7 @@ function CanBan({ so, cho }) {
             idKey="id"
             columns={[
               { key: 'tieu_de', header: 'Yêu cầu', renderCell: (y) => `${y.id}: ${y.tieu_de}` },
-              { key: 'so_tien', header: 'Số tiền', align: 'end', renderCell: (y) => (y.loai === 'chi' ? dong_(y.so_tien) : '') },
+              { key: 'so_tien', header: 'Số tiền', align: 'end', renderCell: (y) => (y.loai === 'von' ? dong_(y.so_tien) : '') },
               { key: 'kq', header: 'Bạn trả lời', renderCell: (y) => KET_QUA[y.duyet.ket_qua] + (y.duyet.loi ? `: “${y.duyet.loi}”` : '') },
             ]}
           />
@@ -399,9 +399,43 @@ function CanBan({ so, cho }) {
   );
 }
 
+function BaiHoc({ so }) {
+  if (!so.baiHoc.length)
+    return <EmptyState title="Chưa có bài học nào" description="Khi có kết quả thật, CEO đúc kết thành bài học ở đây. Nhân viên AI tự động đọc trước khi làm việc." />;
+  return (
+    <VStack gap={3}>
+      <Text color="secondary">Nhân viên AI được đọc các bài học của nghề mình trước mỗi việc. Đây là toàn bộ lịch sử, kể cả bài CEO đã sửa hoặc gộp về sau.</Text>
+      <List hasDividers edge="flush">
+        {[...so.baiHoc].reverse().map((b) => (
+          <ListItem
+            key={b.id}
+            align="start"
+            label={<Text weight="semibold">{b.nd}</Text>}
+            description={
+              <Text type="supporting" color="secondary">
+                Dành cho {tenNghe(b.cho)}, {ngayVN(ngayCua(b.ts))}. Bằng chứng: {b.bang_chung}
+              </Text>
+            }
+          />
+        ))}
+      </List>
+    </VStack>
+  );
+}
+
 function ThuChi({ so }) {
+  const nhan = so.cauHinh.nhan_tien;
+  return (
+    <VStack gap={4}>
+      <Text color="secondary">{nhan ? `Tiền bán hàng về tài khoản: ${nhan}` : 'Chưa có tài khoản nhận tiền. Báo cho CEO bằng lệnh /paygrid:ceo.'}</Text>
+      <BangThuChi so={so} />
+    </VStack>
+  );
+}
+
+function BangThuChi({ so }) {
   if (!so.tien.length)
-    return <EmptyState title="Chưa có khoản thu chi nào" description="Khi có tiền về, hãy báo cho CEO bằng lệnh /mmo:thu-chi, ví dụ: /mmo:thu-chi vừa nhận 200k từ khách A." />;
+    return <EmptyState title="Chưa có khoản thu chi nào" description="Khi có tiền về, hãy báo cho CEO bằng lệnh /paygrid:ceo, ví dụ: /paygrid:ceo vừa nhận 200k từ khách A." />;
   const dong = [...so.tien].sort((a, b) => (a.ngay + a.ts < b.ngay + b.ts ? 1 : -1));
   return (
     <Table
@@ -422,7 +456,6 @@ function ThuChi({ so }) {
                   so.duAn.get(m.du_an)?.ten,
                   m.goc && `gốc ${m.goc}`,
                   m.bang_chung && `bằng chứng: ${m.bang_chung}`,
-                  m.duyet && `bạn đã duyệt ở ${m.duyet}`,
                   m.huy && `đã hủy: ${m.huy.ly_do}`,
                 ].filter(Boolean).join(', ')}
               </Text>
@@ -464,7 +497,7 @@ function HoatDong({ so, nay }) {
   );
 }
 
-const TAB = { 'tong-quan': 'Tổng quan', 'tro-chuyen': 'Trò chuyện', 'quyet-dinh': 'Quyết định', 'can-ban': 'Cần bạn', 'thu-chi': 'Thu chi' };
+const TAB = { 'tong-quan': 'Tổng quan', 'tro-chuyen': 'Trò chuyện', 'quyet-dinh': 'Quyết định', 'can-ban': 'Cần bạn', 'thu-chi': 'Thu chi', 'bai-hoc': 'Bài học' };
 
 function App() {
   const nay = useBayGio();
@@ -484,7 +517,7 @@ function App() {
         {hong ? (
           <Banner status="error" title="File sổ sách bị hỏng" description="Mở Claude trong thư mục này và nhắn: “Kiểm tra giúp file mmo-data/so-cai.js”. Đừng xóa file, vì toàn bộ thu chi nằm trong đó." />
         ) : (
-          <EmptyState title="Chưa có dữ liệu" description="File này cần nằm cạnh thư mục mmo-data. Nếu mới cài, hãy mở Claude trong thư mục này và gõ /mmo:setup." />
+          <EmptyState title="Chưa có dữ liệu" description="File này cần nằm cạnh thư mục mmo-data. Nếu mới cài, hãy mở Claude trong thư mục này và gõ /paygrid:run." />
         )}
       </div>
     );
@@ -509,6 +542,7 @@ function App() {
           {tab === 'quyet-dinh' && <QuyetDinh so={so} />}
           {tab === 'can-ban' && <CanBan so={so} cho={cho} />}
           {tab === 'thu-chi' && <ThuChi so={so} />}
+          {tab === 'bai-hoc' && <BaiHoc so={so} />}
         </main>
       </VStack>
     </div>

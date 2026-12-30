@@ -38,7 +38,7 @@ const html = `<!doctype html>
 </body>
 </html>
 `;
-const dich = new URL('../plugins/mmo/assets/BAO-CAO.html', import.meta.url);
+const dich = new URL('../plugins/paygrid/assets/BAO-CAO.html', import.meta.url);
 await writeFile(dich, html);
 console.log(`BAO-CAO.html: ${Math.round(Buffer.byteLength(html) / 1024)} KB`);
 
@@ -51,4 +51,4 @@ for (const ten of goi) {
   const chu = await doc('LICENSE').catch(() => `License: ${license}. ${homepage ? `See ${homepage}` : ""}\n`);
   giayPhep.push(`${ten} ${version}\n\n${chu.trim()}\n`);
 }
-await writeFile(new URL('../plugins/mmo/assets/THIRD-PARTY.txt', import.meta.url), giayPhep.join(`\n${'='.repeat(72)}\n\n`));
+await writeFile(new URL('../plugins/paygrid/assets/THIRD-PARTY.txt', import.meta.url), giayPhep.join(`\n${'='.repeat(72)}\n\n`));

@@ -4,8 +4,8 @@
   "owner": { "name": "minhshayne" },
   "plugins": [
     {
-      "name": "mmo",
-      "source": "./plugins/mmo",
+      "name": "paygrid",
+      "source": "./plugins/paygrid",
       "description": "CEO MMO: một CEO AI cùng đội nhân viên AI lên ý tưởng, sản xuất, kiểm duyệt, bán hàng, và ghi lại mọi trao đổi, quyết định, doanh thu vào một báo cáo mở bằng double-click."
     }
   ]

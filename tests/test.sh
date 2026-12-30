@@ -3,7 +3,7 @@
 # Đổi bash để thử phiên bản khác: MMO_BASH=/duong/dan/bash bash tests/test.sh
 B=${MMO_BASH:-bash}
 goc=$(cd "$(dirname "$0")/.." && pwd)
-P=$goc/plugins/mmo
+P=$goc/plugins/paygrid
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 cd "$T" || exit 1
@@ -27,8 +27,8 @@ doc() { # chạy các file dữ liệu như trình duyệt, D là mảng dòng
   node -e 'const D=[];globalThis.mmo=d=>D.push(d);const fs=require("fs");for(const f of fs.readdirSync("mmo-data").filter(f=>f.endsWith(".js")).sort())(0,eval)(fs.readFileSync("mmo-data/"+f,"utf8"));console.log('"$1"')'
 }
 
-sai 'chưa cài thì không ghi' '/mmo:setup' "$B" "$P/scripts/mmo.sh" tinh-hinh
-dung 'cài đặt' "$B" "$P/scripts/mmo.sh" khoi-tao --ten 'Tiệm "số" \ của Lan' --ngan-sach 200000 --muc-tieu 5000000 --chu-ky 30
+sai 'chưa cài thì không ghi' '/paygrid:run' "$B" "$P/scripts/mmo.sh" tinh-hinh
+dung 'cài đặt' "$B" "$P/scripts/mmo.sh" khoi-tao --ten 'Tiệm "số" \ của Lan' --von 200000 --muc-tieu 5000000 --chu-ky 30 --nhan-tien 'VCB 0123 "LAN"'
 for f in BAO-CAO.html mmo.sh CHAY-247.command CHAY-247.bat .claude/settings.json mmo-data/luat-choi.md; do dung "có $f" test -f "$f"; done
 bang 'chu kỳ trong launcher' 'GIAY=1800' "$(grep '^GIAY=' CHAY-247.command)"
 
@@ -46,42 +46,66 @@ sai 'số tiền âm' 'số nguyên' mmo thu --so-tien -5 --du-an abc --noi-dung
 sai 'ngày tương lai' 'tương lai' mmo thu --so-tien 1000 --du-an abc --noi-dung x --bang-chung y --ngay 2999-01-01
 dung 'thu' mmo thu --so-tien 312000 --du-an abc --noi-dung 'Bán CV "so_tien":999' --bang-chung 'GD 123' --goc '12.5 USD'
 
-dung 'chi trong ngân sách' mmo chi --so-tien 150000 --du-an abc --noi-dung 'tên miền'
-sai 'chi vượt ngân sách' 'vượt ngân sách' mmo chi --so-tien 50001 --du-an abc --noi-dung 'quảng cáo'
-sai 'chi bằng mã chưa có' 'chưa được chủ đồng ý' mmo chi --so-tien 10 --du-an abc --noi-dung x --duyet R9
-dung 'xin chi' noi_dung 'chạy thử' xin --loai chi --so-tien 500000 --tieu-de 'Quảng cáo' --du-an abc
-sai 'chi khi chưa duyệt' 'chưa được chủ đồng ý' mmo chi --so-tien 10 --du-an abc --noi-dung x --duyet R1
-sai 'khoản chi không nhận "xong"' 'khoản chi' mmo duyet --id R1 --ket-qua xong
-dung 'duyệt' mmo duyet --id R1 --ket-qua dong-y --loi 'ok em'
-dung 'chi theo duyệt' mmo chi --so-tien 400000 --du-an abc --noi-dung 'QC đợt 1' --duyet R1
-sai 'chi quá mức duyệt' 'vượt mức' mmo chi --so-tien 100001 --du-an abc --noi-dung 'QC đợt 2' --duyet R1
-dung 'chi đã duyệt không trừ vào ngân sách' mmo chi --so-tien 50000 --du-an abc --noi-dung 'phí'
-dung 'hủy' mmo huy --id M2 --ly-do 'ghi nhầm'
-sai 'hủy hai lần' 'đã bị hủy' mmo huy --id M2 --ly-do 'x'
-dung 'hủy trả lại ngân sách' mmo chi --so-tien 150000 --du-an abc --noi-dung 'tên miền'
+# quỹ: vốn 200.000 + thu 312.000 = 512.000
+dung 'chi trong quỹ, không cần duyệt' mmo chi --so-tien 500000 --du-an abc --noi-dung 'quảng cáo'
+sai 'chi quá quỹ' 'quỹ chỉ còn 12000 đ' mmo chi --so-tien 12001 --du-an abc --noi-dung 'x'
+dung 'chi hết quỹ' mmo chi --so-tien 12000 --du-an abc --noi-dung 'phí'
+dung 'xin vốn' noi_dung 'chạy tiếp' xin --loai von --so-tien 300000 --tieu-de 'Thêm vốn' --du-an abc
+sai 'xin vốn chưa làm tăng quỹ' 'quỹ chỉ còn 0 đ' mmo chi --so-tien 1 --du-an abc --noi-dung x
+sai 'yêu cầu vốn không nhận "xong"' 'góp vốn' mmo duyet --id R1 --ket-qua xong
+dung 'chủ đồng ý góp vốn' mmo duyet --id R1 --ket-qua dong-y --loi 'ok em'
+sai 'không góp hai lần cho một yêu cầu' 'đã được góp vốn' mmo duyet --id R1 --ket-qua dong-y
+dung 'góp vốn làm tăng quỹ' mmo chi --so-tien 100000 --du-an abc --noi-dung 'QC'
+dung 'hủy trả tiền lại quỹ' mmo huy --id M4 --ly-do 'ghi nhầm'
+sai 'hủy hai lần' 'đã bị hủy' mmo huy --id M4 --ly-do 'x'
+sai 'rút quá quỹ' 'quỹ chỉ còn 300000 đ' mmo rut --so-tien 300001
+dung 'chủ rút' mmo rut --so-tien 50000
+dung 'chủ góp' mmo von --so-tien 1000
 dung 'nhờ việc' noi_dung 'đăng ký Gumroad' xin --loai viec --tieu-de 'Đăng ký'
 dung 'việc xong' mmo duyet --id R2 --ket-qua xong
-dung 'duyệt lại R1 thành từ chối' mmo duyet --id R1 --ket-qua tu-choi
-sai 'rút duyệt thì hết quyền chi' 'chưa được chủ đồng ý' mmo chi --so-tien 10 --du-an abc --noi-dung x --duyet R1
 sai 'mã có ký tự lạ' 'không hợp lệ' mmo duyet --id 'R.*' --ket-qua dong-y
+
+# bài học
+sai 'bài học không bằng chứng' 'bang-chung' noi_dung 'x' bai-hoc --cho sale
+sai 'bài học quá dài' 'quá dài' noi_dung "$(printf 'x%.0s' $(seq 1 400))" bai-hoc --cho sale --bang-chung y
+dung 'bài học cho sale' noi_dung 'Hỏi khối lớp "trước"' bai-hoc --cho sale --bang-chung '3/5 khách trả lời'
+dung 'bài học chung' noi_dung $'Giao file\nđã ghi xong' bai-hoc --cho chung --bang-chung 'R1 bị trả lại'
+dung 'bài học marketing' noi_dung 'chỉ marketing biết' bai-hoc --cho marketing --bang-chung 'x'
 dung 'quyết định' noi_dung 'vì có người mua' quyet-dinh --tieu-de 'Làm mẫu CV' --du-an abc
 
 dung 'đổi cấu hình' mmo cau-hinh --chu-ky 60
-bang 'giữ tên và ngân sách' 'Tiệm "số" \ của Lan|200000|60' "$(doc '(c=>[c.ten,c.ngan_sach,c.chu_ky].join("|"))(D.filter(d=>d.t=="cauhinh").pop())')"
+bang 'giữ tên và tài khoản nhận tiền' 'Tiệm "số" \ của Lan|VCB 0123 "LAN"|60' "$(doc '(c=>[c.ten,c.nhan_tien,c.chu_ky].join("|"))(D.filter(d=>d.t=="cauhinh").pop())')"
 bang 'launcher đổi theo' 'GIAY=3600' "$(grep '^GIAY=' CHAY-247.command)"
 bang 'launcher Windows đổi theo, giữ CRLF' $'set GIAY=3600\r' "$(grep '^set GIAY=' CHAY-247.bat)"
 
 th=$(mmo tinh-hinh)
-so=$((so + 1)); [[ $th == *"tháng này 312000 đ"* && $th == *"còn lại 0 đ"* && $th == *"(không có)"* ]] || { hong=$((hong + 1)); printf 'HỎNG: tinh-hinh\n%s\n' "$th"; }
+so=$((so + 1)); [[ $th == *"tháng này 312000 đ"* && $th == *"DÙNG: 251000 đ (chủ góp 501000 đ, chủ đã rút 50000 đ)"* && $th == *'VCB 0123'* && $th == *"Giao file đã ghi xong"* && $th == *"(không có)"* ]] || { hong=$((hong + 1)); printf 'HỎNG: tinh-hinh\n%s\n' "$th"; }
 
 # hook
 gui() { printf '%s' "$1" | CLAUDE_PROJECT_DIR=$2 "$B" "$P/scripts/hook.sh"; }
-gui '{"hook_event_name":"SubagentStop","agent_id":"a1","agent_type":"mmo:sale","last_assistant_message":"xong \"rồi\"\n</script>"}' "$T"
+gui '{"hook_event_name":"SubagentStop","agent_id":"a1","agent_type":"paygrid:sale","last_assistant_message":"xong \"rồi\"\n</script>"}' "$T"
 bang 'hook ghi báo cáo' $'xong "rồi"\n</script>' "$(doc 'D.filter(d=>d.t=="hook").pop().raw.last_assistant_message')"
 n=$(doc 'D.length')
 gui '{"hook_event_name":"SubagentStop","agent_type":"","last_assistant_message":"nội bộ"}' "$T"
 gui 'không phải json' "$T"
 bang 'hook bỏ qua dữ liệu rác và tác vụ nội bộ' "$n" "$(doc 'D.length')"
+nap() { gui '{"hook_event_name":"SubagentStart","agent_id":"a2","agent_type":"'"$1"'"}' "$T" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8")).hookSpecificOutput.additionalContext)'; }
+bai=$(nap paygrid:sale)
+bang 'nhân viên mới nhận bài học chung và của nghề mình, không nhận của nghề khác' '1 1 0' "$(grep -c 'Hỏi khối lớp "trước"' <<<"$bai") $(grep -c 'Giao file đã ghi xong' <<<"$bai") $(grep -c 'chỉ marketing' <<<"$bai")"
+bang 'nhân viên thời vụ nhận bài học chung' 1 "$(nap general-purpose | grep -c 'Giao file đã ghi xong')"
+bang 'nạp bài học không ghi thêm vào sổ' "$n" "$(doc 'D.length')"
+nhac() { gui '{"session_id":"'"$1"'","hook_event_name":"UserPromptSubmit","prompt":"'"$2"'"}' "$T"; }
+quyen() { gui '{"session_id":"'"$1"'","hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"python3 -"}}' "$T" | grep -c '"behavior":"deny"'; }
+bang 'có chủ thì để Claude hỏi chủ' 0 "$(quyen p1)"
+nhac p1 '/paygrid:luot'
+bang 'vòng lặp: tự từ chối, không treo' 1 "$(quyen p1)"
+bang 'cửa sổ khác của chủ vẫn được hỏi' 0 "$(quyen p2)"
+nhac p2 '/paygrid:ceo chào'
+nhac p1 '<task-notification>xong'
+bang 'phiên khác hoặc báo cáo nền không tắt chế độ vòng lặp' 1 "$(quyen p1)"
+nhac p1 '/paygrid:ceo góp 500k'
+bang 'chủ quay lại thì hỏi chủ' 0 "$(quyen p1)"
+bang 'các hook này không ghi vào sổ' "$n" "$(doc 'D.length')"
 mkdir "$T/khac"
 gui '{"hook_event_name":"SubagentStop","agent_type":"x","last_assistant_message":"y"}' "$T/khac"
 bang 'hook không đụng thư mục khác' '' "$(ls "$T/khac")"
@@ -102,12 +126,12 @@ gia 'echo "this workspace has not been trusted" >&2'
 bang 'launcher dừng khi chưa tin cậy thư mục' 1 "$(chay | grep -c 'chưa được tin cậy')"
 gia 'echo "goi: $*"'
 kq=$(chay)
-bang 'launcher chạy một lượt rồi nghỉ' 'goi: -p /mmo:start|Nghỉ 60 phút' "$(printf '%s' "$kq" | grep -o 'goi: .*')|$(printf '%s' "$kq" | grep -o 'Nghỉ [0-9]* phút')"
+bang 'launcher chạy một lượt rồi nghỉ' 'goi: -p /paygrid:luot|Nghỉ 60 phút' "$(printf '%s' "$kq" | grep -o 'goi: .*')|$(printf '%s' "$kq" | grep -o 'Nghỉ [0-9]* phút')"
 gia 'exit 1'
 bang 'launcher lỗi thì thử lại sau' 1 "$(chay | grep -c 'không chạy được')"
 
 truoc=$(cat mmo-data/*.js | wc -c)
-dung 'cài lại' "$B" "$P/scripts/mmo.sh" khoi-tao --ten khác --ngan-sach 999999999
+dung 'cài lại' "$B" "$P/scripts/mmo.sh" khoi-tao --ten khác --von 999999999
 bang 'cài lại giữ nguyên dữ liệu' "$truoc" "$(cat mmo-data/*.js | wc -c)"
 
 echo "$((so - hong))/$so đạt"

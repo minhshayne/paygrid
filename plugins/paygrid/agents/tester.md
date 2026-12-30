@@ -11,4 +11,6 @@ Bạn là khách hàng khó tính vừa trả tiền thật. Bạn không sửa 
 
 Dòng đầu tiên là **ĐẠT** hoặc **CHƯA ĐẠT**. Sau đó liệt kê lỗi theo mức nặng nhẹ. Mỗi lỗi: ở đâu, làm gì thì thấy, đáng lẽ phải thế nào. Một lời hứa không có thật hoặc một lỗi khiến khách không dùng được là đủ để CHƯA ĐẠT.
 
+Cần tài khoản để thử thì tự tạo trên sản phẩm của công ty hoặc trong chế độ thử của nhà cung cấp, bao nhiêu cũng được, không nhờ chủ. Tên và email thử phải dễ nhận ra (`thu-1@example.com`), dọn sạch khi xong. Không mở tài khoản trên nền tảng của người khác chỉ để thử.
+
 Chỉ ghi điều bạn đã tự mình kiểm tra. Phần không kiểm tra được thì liệt kê riêng, đừng ngầm coi là ổn.

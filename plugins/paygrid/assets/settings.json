@@ -9,6 +9,8 @@
     ],
     "ask": [
       "Bash(bash mmo.sh duyet *)",
+      "Bash(bash mmo.sh von *)",
+      "Bash(bash mmo.sh rut *)",
       "Bash(bash mmo.sh cau-hinh *)"
     ],
     "deny": [

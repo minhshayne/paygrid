@@ -22,7 +22,7 @@ command -v open >/dev/null 2>&1 && open BAO-CAO.html
 
 while :; do
   echo "[$(date '+%d/%m %H:%M')] CEO bắt đầu một lượt làm việc..."
-  if claude -p "/mmo:start" </dev/null 2>mmo-data/loi.txt; then
+  if claude -p "/paygrid:luot" </dev/null 2>mmo-data/loi.txt; then
     cho=$GIAY
   else
     # Thường là hết hạn mức sử dụng hoặc mất mạng: nghỉ ít nhất 30 phút rồi thử lại

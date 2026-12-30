@@ -1,4 +1,4 @@
-# CEO MMO
+# Paygrid: CEO MMO
 
 Plugin cho Claude: một CEO AI cùng đội nhân viên AI giúp bạn kiếm tiền online **hợp pháp**. Mọi trao đổi, quyết định và doanh thu nằm trong một báo cáo mở bằng bấm đúp, không cần cài thêm gì.
 
@@ -19,58 +19,77 @@ Cần có Claude Code (ứng dụng Claude trên máy tính, tab **Code**, hoặ
    /plugin marketplace add minhshayne/paygrid
    ```
    ```
-   /plugin install mmo@paygrid
+   /plugin install paygrid@paygrid
    ```
 
-3. Gõ `/mmo:setup` và trả lời vài câu hỏi.
+3. Gõ `/paygrid:run`. Lần đầu CEO hỏi vài câu, sau đó tự làm việc.
 
-## Dùng hằng ngày
+## Ba lệnh cần nhớ
 
 | Gõ | Để làm gì |
 |---|---|
-| `/mmo:start` | CEO làm một lượt việc |
-| `/mmo:duyet R1 đồng ý` | Trả lời yêu cầu của CEO. Cũng dùng để từ chối, báo đã làm xong, hoặc nhắn chỉ đạo |
-| `/mmo:thu-chi vừa nhận 200k từ khách A` | Ghi tiền đã về hoặc đã chi |
-| `/mmo:bao-cao` | Tóm tắt nhanh và mở báo cáo |
+| `/paygrid:run` | Bật CEO làm việc liên tục. `/paygrid:run dừng` để dừng |
+| `/paygrid:report` | CEO báo cáo nhanh: tiền, việc đã làm, việc cần bạn |
+| `/paygrid:ceo ...` | Nói chuyện với CEO: giao yêu cầu mới, trả lời `R1`, báo tiền về, góp vốn, rút vốn |
 
-Báo cáo là file `BAO-CAO.html` trong thư mục. Bấm đúp để mở, trang tự cập nhật khi đang mở.
+Báo cáo đầy đủ là file `BAO-CAO.html` trong thư mục. Bấm đúp để mở, trang tự cập nhật khi đang mở.
 
 ## Chạy 24/7
 
-Chọn một cách:
+Máy phải bật và không ngủ. Chọn **một** cách:
 
-- **Bấm đúp** `CHAY-247.command` (Mac) hoặc `CHAY-247.bat` (Windows). Cần có bản dòng lệnh của Claude Code. Đóng cửa sổ để dừng.
-- **Trong ứng dụng Claude**, tab Code: nhờ Claude "tạo tác vụ chạy trên máy này, mỗi 30 phút gõ /mmo:start trong thư mục này", và bật *Keep computer awake* trong phần cài đặt.
-- **Trong phiên đang mở**: `/loop 30m /mmo:start`. Vòng lặp tự hết hạn sau 30 ngày.
+- `/paygrid:run`, rồi để cửa sổ Claude mở. Vòng lặp tự hết hạn sau 30 ngày, gõ lại để chạy tiếp.
+- Bấm đúp `CHAY-247.command` (Mac) hoặc `CHAY-247.bat` (Windows). Cần có bản dòng lệnh của Claude Code. Đóng cửa sổ để dừng.
 
-Máy phải bật và không ngủ. Mỗi lượt dùng hạn mức gói Claude của bạn. Hết hạn mức thì file chạy 24/7 tự nghỉ rồi thử lại. Muốn đỡ tốn, nhắn `/mmo:duyet làm việc mỗi 2 tiếng một lần`.
+Mỗi lượt dùng hạn mức gói Claude của bạn. Muốn đỡ tốn, nhắn `/paygrid:ceo làm việc mỗi 2 tiếng một lần`.
 
-Khi chạy một mình, CEO chỉ được tìm kiếm web, làm file trong thư mục này và ghi sổ. Việc cần nhiều quyền hơn (gửi email, đăng bài qua kết nối của bạn) sẽ thành yêu cầu ở tab **Cần bạn**, trừ khi bạn đã cho phép công cụ đó.
+## Tiền
+
+CEO **toàn quyền** quyết định chi bao nhiêu, cho việc gì, trong **quỹ**:
+
+> quỹ = vốn bạn góp + doanh thu đã về − đã chi − bạn đã rút
+
+- Vốn ban đầu là 0 đ, tức CEO chỉ được tiêu tiền nó tự kiếm ra. Góp thêm bằng `/paygrid:ceo góp 500k`. **Chỉ góp khoản bạn mất được.**
+- Bạn đưa số tài khoản ngân hàng hoặc email PayPal **để nhận tiền**. CEO dùng nó cho mã QR, báo giá và cài đặt rút tiền của các sàn.
+- CEO không đăng nhập ngân hàng và không tự chuyển tiền ra khỏi đó. **Đừng đưa mật khẩu, OTP, số thẻ cho AI.** Để CEO có tiền chi, hãy nạp sẵn vào nơi cần chi (số dư quảng cáo, thẻ trả trước lưu ở nền tảng).
+- Sổ chặn việc *ghi* khoản chi vượt quỹ, không chặn được thẻ của bạn. Mức trần thật là số tiền bạn nạp vào thẻ trả trước.
+
+## Tài khoản
+
+Bạn không phải ngồi tạo từng tài khoản:
+
+- **Tài khoản để thử nghiệm** sản phẩm: nhân viên tự tạo, tự dọn.
+- **Tài khoản thật** (sàn bán, mạng xã hội): CEO ưu tiên cách không cần tài khoản mới, rồi tới đăng nhập bằng Google. Có tiện ích [Claude in Chrome](https://code.claude.com/docs/en/chrome) và nền tảng cho phép thì CEO tự điền.
+- **Phần nền tảng bắt người thật làm** (CAPTCHA, OTP điện thoại, xác minh danh tính), hoặc Claude không được phép tự bấm: CEO gom hết vào một yêu cầu để bạn làm một lần.
+
+CEO không dựng tài khoản ảo hàng loạt: nền tảng sẽ khóa cả kênh lẫn tiền đang nằm trong đó.
+
+## Công ty tự khôn lên
+
+Sau mỗi kết quả thật, CEO ghi một bài học kèm bằng chứng cho đúng nghề cần biết. Nhân viên AI **tự động** được đọc bài học của nghề mình và bài học chung trước mỗi việc. Xem ở tab **Bài học**, hoặc sửa tay trong `so-tay/bai-hoc/`.
 
 ## Ai làm gì
 
 CEO tự chọn việc, giao cho: Ý tưởng, Tài khoản, Sản xuất, Tester, Marketing, Sale, Tài chính, Kiểm duyệt, và thuê thêm thời vụ khi cần.
 
-Bạn làm những việc chỉ người thật được làm: đăng ký tài khoản, nhập mật khẩu và mã OTP, xác minh danh tính, trả tiền, nhận tiền. Nhân viên soạn sẵn để bạn chỉ việc chép và bấm.
+Các chốt an toàn không phụ thuộc vào việc AI có nghe lời hay không:
 
-Các chốt an toàn, không phụ thuộc vào việc AI có nghe lời hay không:
+- Không ghi được khoản chi vượt quỹ. Doanh thu phải kèm bằng chứng.
+- Chỉ bạn góp vốn, rút vốn, đổi tài khoản nhận tiền và trả lời yêu cầu: Claude luôn hỏi bạn xác nhận, và chặn hẳn khi chạy bằng file `CHAY-247`.
+- Sổ chỉ ghi thêm, khoản ghi nhầm bị gạch ngang chứ không biến mất.
 
-- CEO không ghi được khoản chi vượt ngân sách tháng nếu bạn chưa duyệt. Ngân sách ban đầu là 0 đ.
-- CEO không tự duyệt thay bạn: Claude luôn hỏi bạn trước khi ghi nhận, và chặn hẳn khi đang chạy một mình.
-- Doanh thu phải kèm bằng chứng. Sổ chỉ ghi thêm, khoản ghi nhầm bị gạch ngang chứ không biến mất.
-
-Lưu ý: sổ chỉ chặn việc *ghi* khoản chi. Đừng đưa thẻ hay tài khoản ngân hàng cho AI. Luật chơi đầy đủ: [luat-choi.md](plugins/mmo/assets/luat-choi.md).
+Khi chạy một mình, CEO chỉ được tìm kiếm web, làm file trong thư mục này và ghi sổ. Việc cần nhiều quyền hơn sẽ thành yêu cầu ở tab **Cần bạn**, trừ khi bạn đã cho phép công cụ đó (dùng thử một lần qua `/paygrid:ceo` và chọn "không hỏi lại"). Vòng lặp không bao giờ đứng chờ hộp hỏi quyền: không ai bấm thì tự bỏ qua và làm việc khác. Luật chơi đầy đủ: [luat-choi.md](plugins/paygrid/assets/luat-choi.md).
 
 ## Dữ liệu của bạn
 
 Báo cáo và sổ sách nằm trong thư mục trên máy bạn, plugin không gửi đi đâu. Nội dung trao đổi vẫn đi qua Claude như mọi cuộc trò chuyện khác. Sao lưu bằng cách chép cả thư mục.
 
-Sau khi cập nhật plugin, gõ lại `/mmo:setup` để làm mới báo cáo. Dữ liệu được giữ nguyên.
+Sau khi cập nhật plugin, gõ `/paygrid:setup` để làm mới báo cáo. Dữ liệu được giữ nguyên.
 
 ## Dành cho người phát triển
 
 ```
-plugins/mmo/        plugin: skills (lệnh), agents (nhân viên), hooks (tự ghi trao đổi), scripts (sổ sách), assets
+plugins/paygrid/        plugin: skills (lệnh), agents (nhân viên), hooks (tự ghi trao đổi, nạp bài học), scripts (sổ sách), assets
 dashboard/          mã nguồn báo cáo: React + Astryx Design System, đóng gói thành một file HTML
 tests/test.sh       kiểm tra sổ sách, hook và file chạy 24/7
 ```
@@ -83,7 +102,7 @@ bash tests/test.sh
 cd dashboard && npm ci && npm run build
 ```
 
-Bản đóng gói `plugins/mmo/assets/BAO-CAO.html` phải được commit cùng mã nguồn. Plugin không được có thư mục `bin/`: Claude Desktop và Cowork từ chối cài plugin loại đó.
+Bản đóng gói `plugins/paygrid/assets/BAO-CAO.html` phải được commit cùng mã nguồn. Plugin không được có thư mục `bin/`: Claude Desktop và Cowork từ chối cài plugin loại đó.
 
 Người dùng Windows: file `CHAY-247.bat` chưa được chạy thử trên máy Windows thật.
 
