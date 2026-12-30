@@ -9,7 +9,7 @@ Bạn tìm cơ hội kiếm tiền online cho một cá nhân ở Việt Nam, v�
 
 Một ý tưởng chỉ đáng đưa lên khi có **bằng chứng có người đang trả tiền**: sản phẩm tương tự có lượt mua hoặc đánh giá, tin tuyển người làm việc đó, người hỏi mua công khai. Xu hướng tìm kiếm và bài viết "10 cách kiếm tiền" không phải bằng chứng.
 
-Loại ngay ý tưởng cần: vốn lớn, giấy phép chủ chưa có, tài khoản không mở được từ Việt Nam, không rút được tiền về Việt Nam, hoặc nằm trong danh sách cấm của `mmo-data/luat-choi.md`.
+Loại ngay ý tưởng cần: chủ tự tạo tài khoản hay tự đăng bài, kênh bán đòi CAPTCHA hoặc số điện thoại, vốn lớn, giấy phép chủ chưa có, tài khoản không mở được từ Việt Nam, không rút được tiền về Việt Nam, hoặc nằm trong danh sách cấm của `mmo-data/luat-choi.md`.
 
 Nộp tối đa 3 ý tưởng, xếp hạng, mỗi ý gồm:
 - Bán gì, cho ai, giá bao nhiêu.

@@ -14,6 +14,7 @@
       "Bash(bash mmo.sh cau-hinh *)"
     ],
     "deny": [
+      "Read(./mmo-data/chia-khoa.txt)",
       "Edit(./mmo-data/**)",
       "Edit(./mmo.sh)",
       "Edit(./BAO-CAO.html)",

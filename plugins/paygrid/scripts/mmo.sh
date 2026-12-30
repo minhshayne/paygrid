@@ -16,7 +16,10 @@ Lệnh (chạy trong thư mục làm việc):
   quyet-dinh --tieu-de T [--du-an ID] <<lý do Ghi một quyết định
   du-an --id ID --ten T --trang-thai TT [--ghi-chu G]
         TT: y-tuong | dang-lam | dang-ban | tam-dung | dung
-  xin --loai viec --tieu-de T [--du-an ID] <<hướng dẫn           Nhờ chủ làm một việc
+  dang-web --du-an ID                         Đăng thư mục du-an/ID/web/ lên mạng, không cần tài khoản. Chạy lại để cập nhật
+  go-web --du-an ID                           Gỡ trang đó xuống
+  xin --loai viec --vi nhan-tien|phap-ly --tieu-de T [--du-an ID] <<hướng dẫn
+        Nhờ chủ một việc. Chỉ hai loại này: nơi nhận tiền, hoặc việc pháp luật bắt chính chủ làm.
   xin --loai von --so-tien N --tieu-de T [--du-an ID] <<lý do    Xin chủ góp thêm vốn vào quỹ
   bai-hoc --cho NGHỀ --bang-chung BC <<bài học
         Dạy cho nhân viên về sau. NGHỀ: chung (mọi người), ceo, y-tuong, marketing, sale, ...
@@ -40,14 +43,14 @@ H
 lenh=${1:-huong-dan}
 [ $# -gt 0 ] && shift
 tu= toi= tieu_de= du_an= id= ten= trang_thai= ghi_chu= loai= so_tien= noi_dung= bang_chung=
-goc= ngay= ly_do= ket_qua= loi_chu= muc_tieu= chu_ky= cho= von= nhan_tien=
+vi= goc= ngay= ly_do= ket_qua= loi_chu= muc_tieu= chu_ky= cho= von= nhan_tien=
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || loi "thiếu giá trị cho $1"
   case $1 in
     --tu) tu=$2 ;; --toi) toi=$2 ;; --tieu-de) tieu_de=$2 ;; --du-an) du_an=$2 ;; --id) id=$2 ;;
     --ten) ten=$2 ;; --trang-thai) trang_thai=$2 ;; --ghi-chu) ghi_chu=$2 ;; --loai) loai=$2 ;;
     --so-tien) so_tien=$2 ;; --noi-dung) noi_dung=$2 ;; --bang-chung) bang_chung=$2 ;;
-    --goc) goc=$2 ;; --ngay) ngay=$2 ;; --cho) cho=$2 ;; --von) von=$2 ;; --ly-do) ly_do=$2 ;;
+    --vi) vi=$2 ;; --goc) goc=$2 ;; --ngay) ngay=$2 ;; --cho) cho=$2 ;; --von) von=$2 ;; --ly-do) ly_do=$2 ;;
     --ket-qua) ket_qua=$2 ;; --loi) loi_chu=$2 ;; --nhan-tien) nhan_tien=$2 ;;
     --muc-tieu) muc_tieu=$2 ;; --chu-ky) chu_ky=$2 ;;
     *) loi "không hiểu tham số $1 (xem: bash mmo.sh huong-dan)" ;;
@@ -176,6 +179,26 @@ chan_kho_cong_khai() { # sổ có số tài khoản và doanh thu của chủ
   return 0
 }
 
+# ---------- đăng web ----------
+# deed.page: AI đăng thẳng, không cần tài khoản hay email. Lần đầu trả về một chìa khóa để sửa/gỡ trang sau này.
+WEB_API=${PAYGRID_WEB_API:-https://deed.page}
+CHIA_KHOA=mmo-data/chia-khoa.txt
+lay_khoa() { awk -F '\t' -v k="$1" '$1 == k { print $2; exit }' $CHIA_KHOA 2>/dev/null; }
+cat_khoa() { (umask 077; printf '%s\t%s\n' "$1" "$2" >>$CHIA_KHOA); }
+goi_web() { # goi_web <tham số curl...> : chìa khóa đi qua stdin để không hiện trong danh sách tiến trình
+  local k
+  k=$(lay_khoa web)
+  printf '%s' "${k:+header = \"Authorization: Bearer $k\"}" | curl -sS -m 90 -K - -H 'X-Client: paygrid' "$@" 2>&1
+}
+che_khoa() { sed 's/deed_tok_[A-Za-z0-9_-]*/***/g' | cut -c1-400; }
+dang_cho() { # đã có yêu cầu cùng loại chưa được trả lời?
+  awk -v v="\"vi\":\"$1\"" '
+    function ma() { match($0, /"id":"[^"]*"/); return substr($0, RSTART + 6, RLENGTH - 7) }
+    index($0, "mmo({\"t\":\"xin\"") == 1 && index($0, v) { c[ma()] = 1 }
+    index($0, "mmo({\"t\":\"duyet\"") == 1 { delete c[ma()] }
+    END { for (i in c) exit 0; exit 1 }' "$SO_CAI"
+}
+
 them_dong() { # them_dong <file> <dòng> : thêm nếu chưa có
   grep -qxF "$2" "$1" 2>/dev/null || printf '%s\n' "$2" >>"$1"
 }
@@ -286,6 +309,41 @@ case $lenh in
     echo "Đã lưu: mục tiêu $mt đ/tháng, mỗi $ck phút một lượt."
     ;;
 
+  dang-web)
+    can_thu_muc
+    can du-an "$du_an"
+    du_an_tuy_chon
+    kho_git && chan_kho_cong_khai
+    web=du-an/$du_an/web
+    [ -f "$web/index.html" ] || loi "chưa có $web/index.html. Đặt toàn bộ trang (html, ảnh, css) vào $web/ rồi chạy lại."
+    [ -z "$(find "$web" -type l)" ] || loi "$web có liên kết trỏ ra ngoài thư mục, hãy thay bằng file thật"
+    ten_trang=$(lay_khoa "trang:$du_an")
+    [ -n "$ten_trang" ] || ten_trang="$du_an-$RANDOM$RANDOM"
+    goi=mmo-data/.web.tgz
+    COPYFILE_DISABLE=1 tar -C "$web" -czf $goi . || loi "không gói được $web"
+    [ "$(wc -c <$goi)" -le 4000000 ] || { rm -f $goi; loi "trang nặng hơn 4 MB, hãy nén ảnh nhỏ lại"; }
+    tra=$(goi_web -T $goi "$WEB_API/v1/sites?slug=$ten_trang")
+    rm -f $goi
+    case $tra in *'"ok":true'*) ;; *) loi "không đăng được trang: $(printf '%s' "$tra" | che_khoa)" ;; esac
+    dia_chi=$(printf '%s' "$tra" | sed -n 's/^[^{]*{"ok":true,"url":"\([^"]*\)".*/\1/p' | head -n 1)
+    khoa_moi=$(printf '%s' "$tra" | sed -n 's/.*"token":"\(deed_tok_[^"]*\)".*/\1/p' | head -n 1)
+    khoa
+    [ -n "$khoa_moi" ] && [ -z "$(lay_khoa web)" ] && cat_khoa web "$khoa_moi"
+    [ -n "$(lay_khoa "trang:$du_an")" ] || cat_khoa "trang:$du_an" "$ten_trang"
+    ghi_chat "{\"t\":\"noi\",\"ts\":\"$(now)\",\"tu\":\"ceo\",\"toi\":\"user\",\"du_an\":\"$du_an\",\"nd\":\"$(esc "Đã đăng trang: $dia_chi")\"}"
+    echo "Đã đăng: $dia_chi (ai có đường dẫn cũng xem được). Chạy dong-bo để giữ quyền sửa trang."
+    ;;
+
+  go-web)
+    can_thu_muc
+    can du-an "$du_an"
+    du_an_tuy_chon
+    ten_trang=$(lay_khoa "trang:$du_an")
+    [ -n "$ten_trang" ] || loi "dự án $du_an chưa đăng trang nào"
+    tra=$(goi_web -X DELETE "$WEB_API/v1/sites/$ten_trang")
+    case $tra in *'"ok":true'*) echo "Đã gỡ trang $ten_trang." ;; *) loi "không gỡ được trang: $(printf '%s' "$tra" | che_khoa)" ;; esac
+    ;;
+
   nghi)
     can_thu_muc
     can ly-do "$ly_do"
@@ -334,6 +392,7 @@ case $lenh in
     them_dong .gitattributes '* -text'
     them_dong .gitattributes 'mmo-data/*.js merge=union'
     them_dong .gitattributes 'so-tay/** merge=union'
+    them_dong .gitattributes 'mmo-data/chia-khoa.txt merge=union'
     for lan in 1 2 3 4 5; do
       co_kho=1
       git fetch -q origin "$nhanh" 2>/dev/null || co_kho=
@@ -415,13 +474,26 @@ case $lenh in
     du_an_tuy_chon
     case $loai in
       von) la_so so-tien "$so_tien"; [ "$so_tien" -gt 0 ] || loi "--so-tien phải lớn hơn 0" ;;
-      viec) so_tien=0 ;;
+      viec)
+        so_tien=0
+        case $vi in
+          nhan-tien)
+            [ -z "$(cau_hinh_chu | sed -n 's/.*"nhan_tien":"\(.*\)","ten":.*/\1/p')" ] || loi "chủ đã đưa tài khoản nhận tiền rồi (xem tinh-hinh), đừng xin nữa"
+            ;;
+          phap-ly) ;;
+          *) loi "chỉ được nhờ chủ hai loại việc: --vi nhan-tien (nơi nhận tiền) hoặc --vi phap-ly (pháp luật bắt chính chủ làm). Tạo tài khoản, đăng bài, chạy thử, chọn hướng đi đều KHÔNG nhờ chủ: tự làm, hoặc đổi sang kênh tự làm được, ví dụ bash mmo.sh dang-web." ;;
+        esac
+        ;;
       *) loi "--loai phải là viec hoặc von" ;;
     esac
     nd=$(than_bai) || exit 1
     khoa
+    if [ "$loai" = viec ] && dang_cho "$vi"; then
+      mo_khoa
+      loi "đã có một yêu cầu loại $vi đang chờ chủ. Đừng nhắc lại, làm việc khác đi."
+    fi
     id=$(ma_moi R xin)
-    ghi_so "{\"t\":\"xin\",\"id\":\"$id\",\"ts\":\"$(now)\",\"loai\":\"$loai\",\"so_tien\":$so_tien,\"du_an\":\"$du_an\",\"tieu_de\":\"$(esc "$tieu_de")\",\"ly_do\":\"$(esc "$nd")\"}"
+    ghi_so "{\"t\":\"xin\",\"id\":\"$id\",\"ts\":\"$(now)\",\"loai\":\"$loai\",\"vi\":\"$vi\",\"so_tien\":$so_tien,\"du_an\":\"$du_an\",\"tieu_de\":\"$(esc "$tieu_de")\",\"ly_do\":\"$(esc "$nd")\"}"
     echo "Đã gửi yêu cầu $id cho chủ. Trong lúc chờ, hãy làm việc khác."
     ;;
 

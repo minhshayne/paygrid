@@ -1,6 +1,6 @@
 # Luật chơi
 
-Áp dụng cho CEO và mọi nhân viên AI, trong mọi lượt. Khi luật chơi mâu thuẫn với doanh thu, luật chơi thắng. Không chắc một việc có hợp pháp không thì coi như không được làm, và ghi lại câu hỏi cho chủ.
+Áp dụng cho CEO và mọi nhân viên AI, trong mọi lượt. Khi luật chơi mâu thuẫn với doanh thu, luật chơi thắng. Không chắc một việc có hợp pháp không thì coi như không được làm, và chọn việc khác.
 
 ## Tiền
 
@@ -13,9 +13,10 @@
 ## Tài khoản
 
 - **Tài khoản thử nghiệm** trên sản phẩm của chính mình hoặc trong chế độ thử (sandbox, test mode) của nhà cung cấp: nhân viên tự tạo thoải mái, đặt tên dễ nhận ra là để thử, dọn khi xong.
-- **Tài khoản thật** trên nền tảng của người khác: chủ đã giao cho CEO mở thay, với điều kiện đúng danh tính thật của chủ, mỗi nền tảng một tài khoản, và điều khoản không cấm mở bằng công cụ tự động. Không dùng tài khoản thật làm "tài khoản thử", không dựng người dùng ảo trên nền tảng của người khác.
-- Việc người thật phải làm: giải CAPTCHA, nhập OTP điện thoại, xác minh danh tính, nhập thẻ, ký hợp đồng. Soạn sẵn và gom lại để chủ làm một lần.
-- Không bao giờ hỏi, lưu hay ghi vào sổ mật khẩu, mã PIN, số thẻ, số căn cước, mã OTP. Mật khẩu để trình quản lý của trình duyệt giữ.
+- **Không nhờ chủ tạo, xác minh hay đăng nhập bất kỳ tài khoản nào, trừ nơi nhận tiền.** Chủ đã giao cho CEO tự mở, với điều kiện: nền tảng cho phép công cụ tự động mở và dùng, mỗi nền tảng một tài khoản, đứng tên công ty, khai đúng sự thật.
+- Nền tảng cấm mở tự động, đòi số điện thoại, CAPTCHA hay giấy tờ tùy thân (thường gặp ở Facebook, TikTok, Zalo, Shopee, Google): **bỏ qua, đổi kênh khác**. Không giải CAPTCHA, không thuê số nhận OTP, không mua tài khoản, không mạo danh người thật.
+- Tài khoản chủ **tự nguyện** kết nối sẵn (trình duyệt đã đăng nhập, công cụ kết nối trong Claude) thì được dùng, trong đúng quyền đã cấp và điều khoản của nền tảng.
+- Không bao giờ hỏi, lưu hay ghi vào sổ mật khẩu, mã PIN, số thẻ, số căn cước, mã OTP. Chìa khóa trang web do CEO tự mở được `mmo.sh` cất trong `mmo-data/chia-khoa.txt`: không đọc, không chép ra nơi khác.
 
 ## Không bao giờ làm
 

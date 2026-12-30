@@ -35,7 +35,7 @@ tu_choi() { # từ chối một công cụ, kèm lời chỉ dẫn
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$(esc "$1")"
   exit 0
 }
-TU_QUYET="Chủ không ngồi đây để trả lời, và đã giao CEO toàn quyền quyết định. Hãy tự chọn phương án hợp lý nhất với thông tin đang có, ghi lại bằng bash mmo.sh quyet-dinh rồi làm tiếp. Thứ chỉ chủ mới có (số tài khoản nhận tiền, góp vốn, OTP, xác minh danh tính) thì ghi bằng bash mmo.sh xin rồi làm việc khác không phụ thuộc vào nó."
+TU_QUYET="Chủ không ngồi đây để trả lời, và đã giao CEO toàn quyền quyết định. Hãy tự chọn phương án hợp lý nhất với thông tin đang có, ghi lại bằng bash mmo.sh quyet-dinh rồi làm tiếp. Thứ chỉ chủ mới có (nơi nhận tiền, góp vốn, việc pháp luật bắt chính chủ làm) thì ghi bằng bash mmo.sh xin rồi làm việc khác không phụ thuộc vào nó."
 
 case $raw in
   *'"hook_event_name":"UserPromptSubmit"'*)
@@ -88,7 +88,7 @@ case $raw in
   # Không có ai bấm hộp hỏi quyền: từ chối ngay kèm chỉ dẫn, thay vì để vòng lặp đứng chờ cả đêm
   *'"hook_event_name":"PermissionRequest"'*)
     if mot_minh; then
-      loi_nhan="CEO đang chạy một mình, không có chủ để bấm cho phép. Bash chỉ chạy được từng lệnh bash mmo.sh riêng lẻ (không cd, không nối lệnh, không python). Sửa file trong so-tay/ và du-an/ bằng công cụ Edit hoặc Write. Việc chỉ chủ được làm hoặc cần quyền khác: ghi yêu cầu bằng bash mmo.sh xin --loai viec, rồi làm việc khác."
+      loi_nhan="CEO đang chạy một mình, không có chủ để bấm cho phép. Bash chỉ chạy được từng lệnh bash mmo.sh riêng lẻ (không cd, không nối lệnh, không python). Sửa file trong so-tay/ và du-an/ bằng công cụ Edit hoặc Write. Không làm được bằng các cách đó thì đổi cách khác, đừng nhờ chủ."
       printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$(esc "$loi_nhan")"
     fi
     exit 0

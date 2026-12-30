@@ -47,10 +47,17 @@ Báo cáo đầy đủ: trên máy, bấm đúp `BAO-CAO.html` trong thư mục,
 
 Sau lần hỏi duy nhất lúc cài đặt, CEO làm việc liên tục: xong việc này sang việc khác, tự chọn hướng đi, giá, tên, nội dung. Nó chỉ nghỉ khi mọi dự án đều đang chờ kết quả bên ngoài, rồi tự quay lại ở nhịp sau.
 
-- Thứ chỉ bạn mới có (số tài khoản nhận tiền, góp vốn, OTP, xác minh danh tính) được ghi ở tab **Cần bạn**. CEO không đứng chờ, rảnh lúc nào bạn làm lúc đó, rồi báo bằng `/paygrid:ceo`.
+- Thứ chỉ bạn mới có (nơi nhận tiền, góp vốn, việc pháp luật bắt chính chủ làm) được ghi ở tab **Cần bạn**. CEO không đứng chờ, rảnh lúc nào bạn làm lúc đó, rồi báo bằng `/paygrid:ceo`.
 - Việc này được chặn bằng hệ thống chứ không chỉ dặn bằng lời: trong lượt làm việc, CEO không mở được hộp câu hỏi, và định dừng giữa chừng thì bị gọi làm tiếp.
 - Có phanh chống chạy lãng phí: ba lần liền không làm được gì mới, hoặc một lượt quá 4 tiếng, thì nghỉ tới nhịp sau.
 - Làm liên tục thì **tốn hạn mức gói Claude nhanh hơn**. Hết hạn mức thì CEO ngừng, nhịp sau khi có lại hạn mức sẽ tự làm tiếp. Muốn dừng hẳn: `/paygrid:run dừng`.
+
+## Cập nhật plugin, không cần gỡ
+
+- **Phiên cloud:** vào [claude.ai/customize/plugins](https://claude.ai/customize/plugins), mở menu cạnh marketplace **paygrid**, bật **Sync automatically**. Từ đó có bản mới là tự nhận. Muốn có ngay thì bấm **Check for updates**. Bản mới có hiệu lực từ phiên mở sau đó.
+- **Trên máy:** gõ `/plugin`, tab **Marketplaces**, chọn **paygrid**, bật **auto-update**. Từ đó tự cập nhật. Muốn có ngay thì chọn **Update marketplace** rồi gõ `/reload-plugins`.
+
+Cập nhật xong, gõ `/paygrid:setup` một lần để làm mới file trong repository. Sổ sách giữ nguyên.
 
 ## Chạy 24/7 trên máy của bạn
 
@@ -98,13 +105,14 @@ CEO **toàn quyền** quyết định chi bao nhiêu, cho việc gì, trong **qu
 
 ## Tài khoản
 
-Bạn không phải ngồi tạo từng tài khoản:
+**Bạn không phải tạo tài khoản nào cả**, trừ nơi nhận tiền. Hệ thống chặn luôn việc CEO nhờ bạn tạo tài khoản, đăng bài hay chạy thử hộ.
 
-- **Tài khoản để thử nghiệm** sản phẩm: nhân viên tự tạo, tự dọn.
-- **Tài khoản thật** (sàn bán, mạng xã hội): CEO ưu tiên cách không cần tài khoản mới, rồi tới đăng nhập bằng Google. Có tiện ích [Claude in Chrome](https://code.claude.com/docs/en/chrome) và nền tảng cho phép thì CEO tự điền.
-- **Phần nền tảng bắt người thật làm** (CAPTCHA, OTP điện thoại, xác minh danh tính), hoặc Claude không được phép tự bấm: CEO gom hết vào một yêu cầu để bạn làm một lần.
+- **Trang bán hàng:** CEO tự đăng lên mạng qua [deed.page](https://deed.page), nơi cho AI đăng trang không cần tài khoản. Miễn phí 25 trang, cuối trang có dòng nhỏ "Published with deed.page".
+- **Nền tảng cho phép công cụ tự động đăng ký:** CEO tự mở.
+- **Kênh bạn đã kết nối sẵn** với Claude (nếu có): CEO dùng luôn.
+- **Facebook, TikTok, Zalo, Shopee... đòi số điện thoại, CAPTCHA hoặc cấm mở tự động:** CEO bỏ qua và bán ở kênh khác. Lách qua thì tài khoản bị khóa, có khi mất cả tiền trong đó. Nếu bạn muốn bán ở đó, tự nối tài khoản sẵn có của bạn; đây là lựa chọn, không phải việc phải làm.
 
-CEO không dựng tài khoản ảo hàng loạt: nền tảng sẽ khóa cả kênh lẫn tiền đang nằm trong đó.
+Chìa khóa để sửa các trang đã đăng nằm trong `mmo-data/chia-khoa.txt` của repository, thêm một lý do repository phải là Private.
 
 ## Công ty tự khôn lên
 

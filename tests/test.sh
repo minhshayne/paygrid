@@ -63,9 +63,40 @@ sai 'hủy hai lần' 'đã bị hủy' mmo huy --id M4 --ly-do 'x'
 sai 'rút quá quỹ' 'quỹ chỉ còn 300000 đ' mmo rut --so-tien 300001
 dung 'chủ rút' mmo rut --so-tien 50000
 dung 'chủ góp' mmo von --so-tien 1000
-dung 'nhờ việc' noi_dung 'đăng ký Gumroad' xin --loai viec --tieu-de 'Đăng ký'
+sai 'không được nhờ chủ tạo tài khoản' 'KHÔNG nhờ chủ' noi_dung 'đăng ký Gumroad' xin --loai viec --tieu-de 'Đăng ký'
+sai 'đã có nơi nhận tiền thì không xin nữa' 'đã đưa tài khoản' noi_dung x xin --loai viec --vi nhan-tien --tieu-de x
+dung 'việc pháp lý thì được nhờ' noi_dung 'ký' xin --loai viec --vi phap-ly --tieu-de 'Ký hợp đồng'
+sai 'không nhắc lại khi đang chờ' 'đang chờ chủ' noi_dung 'ký' xin --loai viec --vi phap-ly --tieu-de 'Ký lần nữa'
 dung 'việc xong' mmo duyet --id R2 --ket-qua xong
 sai 'mã có ký tự lạ' 'không hợp lệ' mmo duyet --id 'R.*' --ket-qua dong-y
+
+# đăng web, qua một máy chủ giả
+cat >"$T/may.js" <<'JS'
+const fs = require('fs'), z = require('zlib'), log = process.argv[2]
+const s = require('http').createServer((q, r) => { const b = []; q.on('data', d => b.push(d)).on('end', () => {
+  const th = Buffer.concat(b), slug = (q.url.match(/slug=([^&]*)/) || q.url.match(/sites\/(.*)/))[1]
+  fs.appendFileSync(log, [q.method, slug, q.headers.authorization || '-', th.length ? z.gunzipSync(th).includes('Xin chào') : ''].join('|') + '\n')
+  if (slug.startsWith('hong')) return r.end('{"ok":false,"error":"deed_tok_lo"}')
+  r.end(JSON.stringify({ ok: true, url: `https://${slug}.deed.page/`, ...(q.method == 'PUT' && !q.headers.authorization && { token: 'deed_tok_bi-mat' }) })) }) })
+s.listen(0, '127.0.0.1', () => fs.writeFileSync(log + '.cong', String(s.address().port)))
+JS
+node "$T/may.js" "$T/web.log" & may=$!
+for _ in $(seq 50); do [ -s "$T/web.log.cong" ] && break; sleep 0.1; done
+export PAYGRID_WEB_API=http://127.0.0.1:$(cat "$T/web.log.cong") no_proxy=127.0.0.1
+sai 'chưa làm trang thì chưa đăng được' 'chưa có du-an/abc/web/index.html' mmo dang-web --du-an abc
+mkdir -p du-an/abc/web && echo 'Xin chào' >du-an/abc/web/index.html
+ra=$(mmo dang-web --du-an abc)
+bang 'đăng trang, không lộ chìa khóa' '1 0' "$(grep -c 'https://abc-[0-9]*.deed.page/' <<<"$ra") $(grep -rl 'deed_tok' mmo-data/*.js | wc -l | tr -d ' ')"
+dung 'cập nhật trang' mmo dang-web --du-an abc
+dung 'gỡ trang' mmo go-web --du-an abc
+bang 'cùng một địa chỉ, đúng chìa khóa' 'PUT|S|-|true PUT|S|Bearer deed_tok_bi-mat|true DELETE|S|Bearer deed_tok_bi-mat|' "$(sed 's/abc-[0-9]*/S/' "$T/web.log" | paste -sd ' ' -)"
+ln -s ../../../mmo-data du-an/abc/web/so
+sai 'không đăng nhầm sổ qua liên kết' 'trỏ ra ngoài' mmo dang-web --du-an abc
+rm du-an/abc/web/so
+printf 'trang:abc\thong\n' >mmo-data/chia-khoa.txt
+sai 'đăng hỏng thì báo lỗi, che chìa khóa' 'không đăng được trang: {"ok":false,"error":"***"}' mmo dang-web --du-an abc
+rm -rf mmo-data/chia-khoa.txt du-an/abc/web
+kill $may; unset PAYGRID_WEB_API no_proxy
 
 # bài học
 sai 'bài học không bằng chứng' 'bang-chung' noi_dung 'x' bai-hoc --cho sale

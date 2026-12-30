@@ -20,13 +20,13 @@ Người dùng thường không rành kỹ thuật. Nói tiếng Việt đời t
 
 ## 2. Hỏi chủ
 
-Đây là lần hỏi **duy nhất**, sau đó CEO tự chạy. Dùng AskUserQuestion đúng **một** lượt, tối đa 4 câu, câu nào cũng có lựa chọn mặc định. Chủ bỏ qua hay trả lời thiếu thì dùng mặc định và đi tiếp, không hỏi lại. Gộp mục 3 và 5 vào câu khác hoặc dùng mặc định (mục tiêu 5.000.000 đ/tháng, tên theo thư mục, email để sau):
+Đây là lần hỏi **duy nhất**, sau đó CEO tự chạy. Dùng AskUserQuestion đúng **một** lượt, tối đa 4 câu, câu nào cũng có lựa chọn mặc định. Chủ bỏ qua hay trả lời thiếu thì dùng mặc định và đi tiếp, không hỏi lại. Gộp mục 3 và 5 vào câu khác hoặc dùng mặc định (mục tiêu 5.000.000 đ/tháng, tên theo thư mục, không có kênh sẵn):
 
 1. Sở trường, nghề đang làm, và thứ đã có sẵn (trang mạng xã hội, khách quen, website).
 2. **Vốn góp vào quỹ.** CEO được toàn quyền chi trong quỹ, không hỏi lại. Quỹ gồm vốn chủ góp cộng doanh thu đã về. Nói rõ: số này có thể mất hết, chỉ góp khoản mất được. Mặc định 0 đ: CEO chỉ được chi tiền nó tự kiếm ra.
 3. Mục tiêu doanh thu tháng và tên "công ty".
-4. **Tài khoản nhận tiền:** ngân hàng, số tài khoản, tên chủ tài khoản, hoặc email PayPal. Chỉ cần thông tin để người khác chuyển tiền **vào**, giống như gửi cho khách. Chưa muốn đưa thì để sau.
-5. **Email công ty:** khuyên tạo một Gmail riêng cho việc kinh doanh, đăng nhập sẵn trên Chrome. Đa số nền tảng cho đăng nhập bằng Google, nhờ vậy CEO mở được tài khoản mà chủ gần như không phải làm gì.
+4. **Tài khoản nhận tiền:** ngân hàng, số tài khoản, tên chủ tài khoản, hoặc email PayPal, kèm email hoặc số điện thoại công khai để khách liên hệ (trang bán bắt buộc phải có). Chỉ cần thông tin để người khác chuyển tiền **vào**, giống như gửi cho khách. Chưa muốn đưa thì để sau.
+5. **Kênh đã kết nối sẵn**, nếu có: trang mạng xã hội, hộp thư, công cụ đã nối vào Claude mà CEO được dùng. Không có cũng không sao, CEO tự đăng trang bán riêng. Không yêu cầu chủ đi tạo tài khoản mới.
 
 Không bao giờ hỏi mật khẩu, mã PIN, mã OTP, số thẻ, số căn cước. Nếu chủ tự đưa ra, bảo họ xóa đi và không ghi lại ở đâu.
 
