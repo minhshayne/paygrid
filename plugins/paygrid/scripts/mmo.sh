@@ -24,7 +24,7 @@ Lệnh (chạy trong thư mục làm việc):
   chi --so-tien N --du-an ID --noi-dung ND [--ngay YYYY-MM-DD]
         CEO toàn quyền chi trong quỹ. Ghi TRƯỚC khi trả tiền; bị từ chối nếu quỹ không đủ.
   huy --id M1 --ly-do L                       Hủy một dòng thu/chi ghi nhầm
-  dong-bo                                     Lưu và nhận sổ qua kho GitHub (khi chạy trên runner)
+  dong-bo                                     Lưu sổ vào repository của chủ và nhận phần mới từ nơi khác
   xuat                                        Báo cáo thành một file mang theo dữ liệu
 Chỉ chủ mới được quyết định (Claude sẽ hỏi lại trước khi chạy):
   duyet --id R1 --ket-qua dong-y|tu-choi|xong [--loi "nguyên văn lời chủ"]
@@ -298,7 +298,11 @@ case $lenh in
     can_thu_muc
     kho_git || loi "thư mục này không phải gốc của một kho git có origin nên không có gì để đồng bộ"
     chan_kho_cong_khai
-    nhanh=$(git ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\([^[:space:]]*\).*|\1|p')
+    # Không bao giờ đứng chờ nhập mật khẩu
+    export GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o BatchMode=yes}"
+    dau=$(git ls-remote --symref origin HEAD 2>&1) ||
+      loi "không kết nối được với repository. Kiểm tra mạng và quyền truy cập GitHub trên máy này (cách dễ nhất: cài GitHub CLI rồi chạy gh auth login). Chi tiết: $(printf '%s' "$dau" | tail -n 1)"
+    nhanh=$(printf '%s\n' "$dau" | sed -n 's|^ref: refs/heads/\([^[:space:]]*\).*|\1|p')
     [ -n "$nhanh" ] || nhanh=main
     git config user.email >/dev/null || { git config user.name "CEO MMO" && git config user.email "ceo-mmo@example.invalid"; }
     [ "$(git rev-parse --is-shallow-repository)" = true ] && git fetch -q --unshallow origin
@@ -484,11 +488,13 @@ case $lenh in
     thang=$(date +%Y-%m)
     hom_nay=$(date +%Y-%m-%d)
     echo "Bây giờ: $(date '+%Y-%m-%d %H:%M')"
-    case $noi_chay in
-      github) echo "NƠI CHẠY: GitHub Actions. Sổ được tự lưu sau lượt này, không cần chạy dong-bo." ;;
-      cloud) echo "NƠI CHẠY: phiên Claude trên cloud, máy này sẽ bị xóa. Phải chạy 'bash mmo.sh dong-bo' ở đầu và cuối lượt, không thì mất sổ." ;;
-      *) [ -f .github/workflows/paygrid.yml ] && echo "NƠI CHẠY: máy của chủ, dùng chung sổ với GitHub Actions. Chạy 'bash mmo.sh dong-bo' ở đầu và cuối lượt." ;;
-    esac
+    if ! kho_git; then
+      echo "NƠI LƯU: CHƯA CÓ REPOSITORY, sổ chỉ nằm trên máy này. Nhắc chủ tạo repository riêng tư trên GitHub."
+    elif [ $noi_chay = github ]; then
+      echo "NƠI LƯU: repository của chủ. GitHub Actions tự lưu sau lượt này, không cần chạy dong-bo."
+    else
+      echo "NƠI LƯU: repository của chủ ($(git remote get-url origin | sed 's|//[^/@]*@|//|')). Chạy 'bash mmo.sh dong-bo' ở đầu và cuối lượt, không thì sổ chưa được lưu."
+    fi
     echo "Doanh thu: hôm nay $(tong thu "$hom_nay") đ | tháng này $(tong thu "$thang") đ | tổng $(tong thu) đ"
     echo "Chi phí:   hôm nay $(tong chi "$hom_nay") đ | tháng này $(tong chi "$thang") đ | tổng $(tong chi) đ"
     echo "Mục tiêu tháng: $(cau_hinh_so muc_tieu) đ"

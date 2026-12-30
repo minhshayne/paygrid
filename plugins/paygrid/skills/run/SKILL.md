@@ -12,8 +12,9 @@ Người dùng gõ: /paygrid:run $ARGUMENTS
 
 1. **Bảo dừng** ("dừng", "stop", "nghỉ"): dùng CronList tìm vòng lặp có `/paygrid:luot`, xóa bằng CronDelete, báo một câu rồi thôi.
 2. **Chưa cài đặt** (không có `mmo-data/so-cai.js`): làm theo skill `paygrid:setup` trước, xong thì làm tiếp luôn, không bắt chủ gõ lại lệnh.
-   Chủ gõ "github", hoặc muốn chạy trên GitHub Actions hay runner riêng: làm mục "GitHub Actions" bên dưới. Nếu `bash mmo.sh tinh-hinh` báo nơi chạy là phiên Claude trên cloud: làm mục "Phiên cloud". Còn lại thì tiếp bước 3.
+   Chủ gõ "github", hoặc muốn chạy trên GitHub Actions hay runner riêng: làm mục "GitHub Actions" bên dưới. Đang ở phiên Claude trên cloud (biến môi trường `CLAUDE_CODE_REMOTE` là true): làm mục "Phiên cloud". Còn lại thì tiếp bước 3.
 3. **Nhịp làm việc**: số phút chủ đưa, nếu không thì chạy `bash mmo.sh nhip` để lấy số phút trong cấu hình.
+   Chạy `bash mmo.sh dong-bo` một lần để chắc chắn sổ lưu được vào repository. Lỗi thì báo chủ cách sửa trước khi bật vòng lặp. Chủ chọn không dùng repository thì bỏ qua.
 4. Dùng CronList xem đã có vòng lặp `/paygrid:luot` chưa. Có rồi thì không tạo thêm, báo là đang chạy và nhịp bao lâu.
 5. Gọi skill `loop` với tham số `<số phút>m /paygrid:luot`. Skill đó đặt lịch và chạy ngay lượt đầu tiên. Nếu không có skill `loop`: tạo lịch bằng CronCreate với nội dung `/paygrid:luot`, rồi tự chạy skill `paygrid:luot` một lượt.
 6. Báo cho chủ, ngắn gọn:

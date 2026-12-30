@@ -9,9 +9,14 @@ Người dùng thường không rành kỹ thuật. Nói tiếng Việt đời t
 ## 1. Kiểm tra thư mục
 
 - Đã có `mmo-data/so-cai.js`: chạy `bash "${CLAUDE_PLUGIN_ROOT}/scripts/mmo.sh" khoi-tao`, báo là báo cáo đã được cập nhật và dữ liệu còn nguyên, rồi dừng.
-- Thư mục đang chứa một dự án khác hoặc là thư mục cá nhân: khuyên tạo thư mục trống `CEO-MMO`, mở Claude ở đó rồi gõ lại. Trên Mac đặt trong thư mục cá nhân (cạnh Documents, không nằm trong Documents, Desktop hay iCloud): macOS đồng bộ và chặn quyền ở các chỗ đó, dễ hỏng việc chạy nền. Chỉ cài tại chỗ nếu họ vẫn muốn vậy.
+- Thư mục đang chứa một dự án khác hoặc là thư mục cá nhân: đừng cài ở đó, dùng repository riêng như dưới đây. Trên Mac nên clone vào thư mục cá nhân, không nằm trong Documents, Desktop hay iCloud: macOS đồng bộ và chặn quyền ở các chỗ đó, dễ hỏng việc chạy nền.
 
-- Phiên cloud (biến `CLAUDE_CODE_REMOTE` là true): thư mục phải là một kho GitHub **riêng tư** dành riêng cho việc này, vì sổ có số tài khoản và doanh thu. Cài xong thì chạy `bash mmo.sh dong-bo` ngay, không thì mất hết khi máy bị xóa.
+- **Nơi lưu là một repository GitHub riêng tư của chủ.** Mọi thứ (sổ thu chi, trao đổi, quyết định, bài học, sản phẩm) được lưu vào đó, nên đổi máy hay chạy trên cloud vẫn còn đủ. Thư mục đang mở phải là bản sao (clone) của repository đó, dành riêng cho việc này. Chưa có thì hướng dẫn chủ từng bước:
+  1. Mở https://github.com/new, đặt tên ví dụ `ceo-mmo`, chọn **Private**, đánh dấu "Add a README file", bấm Create.
+  2. Mở phiên mới với repository đó: trên https://claude.ai/code thì chọn nó trong danh sách; trên máy thì clone về rồi mở Claude trong thư mục vừa clone.
+  3. Gõ lại `/paygrid:run`.
+
+  Phải là Private vì sổ có số tài khoản và doanh thu. Chủ nói rõ là không muốn dùng repository thì vẫn cài được trên máy, nhưng báo trước: hỏng máy là mất, và không chạy được trên cloud.
 
 ## 2. Hỏi chủ
 
@@ -46,6 +51,8 @@ Tạo `so-tay/CEO.md`, điền từ câu trả lời của chủ:
 ## Đang tập trung
 (dự án nào, bước tiếp theo là gì, đang chờ ai)
 ```
+
+Có repository thì chạy ngay `bash mmo.sh dong-bo` để lưu lần đầu.
 
 ## 4. Bàn giao
 

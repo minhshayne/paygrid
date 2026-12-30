@@ -191,7 +191,14 @@ dung 'nơi A nhận lại' mmo dong-bo
 bang 'hai nơi giống hệt nhau' '' "$(diff "$T/a/mmo-data/so-cai.js" "$T/b/mmo-data/so-cai.js" 2>&1)"
 dung 'tạo workflow' "$B" "$P/scripts/mmo.sh" cai-runner
 bang 'runner tính ngày theo giờ Việt Nam' '+07:00' "$(CLAUDE_CODE_REMOTE=true "$B" -c '. mmo-data/lib.sh; t=$(now); echo "${t#"${t%??????}"}"')"
-bang 'nhắc đồng bộ khi ở trên cloud' 1 "$(CLAUDE_CODE_REMOTE=true "$B" mmo.sh tinh-hinh | grep -c 'dong-bo')"
+bang 'có repository thì nhắc lưu vào đó' 1 "$(mmo tinh-hinh | grep -c 'NƠI LƯU: repository.*dong-bo')"
+bang 'GitHub Actions thì khỏi' 1 "$(GITHUB_ACTIONS=true "$B" mmo.sh tinh-hinh | grep -c 'tự lưu sau lượt')"
+git remote set-url origin 'https://ai:bi-mat@example.invalid/a/b.git'
+bang 'không in khóa truy cập' 0 "$(mmo tinh-hinh | grep -c bi-mat)"
+git remote set-url origin "$T/khong-co.git"
+sai 'mất kết nối thì báo ngay' 'không kết nối được với repository' mmo dong-bo
+cd "$T"
+bang 'chưa có repository thì nhắc' 1 "$(mmo tinh-hinh | grep -c 'CHƯA CÓ REPOSITORY')"
 cd "$T"
 sai 'thư mục thường thì không đồng bộ' 'không phải gốc' mmo dong-bo
 

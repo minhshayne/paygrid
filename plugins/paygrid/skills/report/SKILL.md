@@ -7,7 +7,7 @@ argument-hint: "[hôm nay | tuần này | tháng này]"
 
 Khoảng thời gian chủ muốn nghe (mặc định hôm nay): $ARGUMENTS
 
-1. Chạy `bash mmo.sh tinh-hinh`; có dòng "NƠI CHẠY" bảo `dong-bo` thì chạy lệnh đó rồi xem lại. Đọc `so-tay/CEO.md`. Khoảng thời gian dài hơn thì đọc thêm các dòng tương ứng trong `mmo-data/so-cai.js`. Chưa cài đặt thì mời gõ `/paygrid:run` rồi dừng.
+1. Chạy `bash mmo.sh tinh-hinh`; có dòng "NƠI LƯU" bảo `dong-bo` thì chạy lệnh đó rồi xem lại. Đọc `so-tay/CEO.md`. Khoảng thời gian dài hơn thì đọc thêm các dòng tương ứng trong `mmo-data/so-cai.js`. Chưa cài đặt thì mời gõ `/paygrid:run` rồi dừng.
 2. Báo cáo bằng giọng CEO nói với chủ, tối đa 8 dòng, đúng thứ tự:
    - **Tiền:** đã về bao nhiêu, đã chi bao nhiêu, quỹ còn bao nhiêu, so với mục tiêu tháng.
    - **Đã làm:** 1 tới 3 việc có kết quả.

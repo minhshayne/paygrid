@@ -10,9 +10,18 @@ Plugin cho Claude: một CEO AI cùng đội nhân viên AI giúp bạn kiếm t
 
 ## Cài đặt
 
-Cần có Claude Code (ứng dụng Claude trên máy tính, tab **Code**, hoặc bản dòng lệnh). Trên Windows cần thêm [Git for Windows](https://git-scm.com/downloads/win).
+**Bước 1. Tạo repository riêng tư.** Mở [github.com/new](https://github.com/new), đặt tên ví dụ `ceo-mmo`, chọn **Private**, đánh dấu **Add a README file**, bấm **Create repository**. CEO lưu mọi thứ vào đây. Bắt buộc là Private vì sổ có số tài khoản và doanh thu; gặp repository công khai, plugin từ chối lưu.
 
-1. Tạo một thư mục trống, ví dụ `CEO-MMO`, rồi mở Claude Code trong thư mục đó. Khi được hỏi, chọn tin cậy thư mục.
+**Bước 2. Chọn nơi chạy.**
+
+*Trên cloud, không cần bật máy, không cài gì:*
+
+1. Vào [claude.ai/customize/plugins](https://claude.ai/customize/plugins), thêm marketplace `minhshayne/paygrid` rồi thêm plugin **paygrid**.
+2. Mở phiên mới ở [claude.ai/code](https://claude.ai/code), chọn repository vừa tạo.
+
+*Trên máy của bạn (Mac, Windows, Linux):* cần Claude Code (ứng dụng Claude, tab **Code**, hoặc bản dòng lệnh) và Git ([bản cho Windows](https://git-scm.com/downloads/win)). Đăng nhập GitHub trên máy, dễ nhất là cài [GitHub CLI](https://cli.github.com) rồi chạy `gh auth login`.
+
+1. Clone repository vừa tạo về máy, mở Claude Code trong thư mục đó. Khi được hỏi, chọn tin cậy thư mục.
 2. Gõ lần lượt:
 
    ```
@@ -22,7 +31,7 @@ Cần có Claude Code (ứng dụng Claude trên máy tính, tab **Code**, hoặ
    /plugin install paygrid@paygrid
    ```
 
-3. Gõ `/paygrid:run`. Lần đầu CEO hỏi vài câu, sau đó tự làm việc.
+**Bước 3.** Gõ `/paygrid:run`. Lần đầu CEO hỏi vài câu, sau đó tự làm việc.
 
 ## Ba lệnh cần nhớ
 
@@ -32,7 +41,7 @@ Cần có Claude Code (ứng dụng Claude trên máy tính, tab **Code**, hoặ
 | `/paygrid:report` | CEO báo cáo nhanh: tiền, việc đã làm, việc cần bạn |
 | `/paygrid:ceo ...` | Nói chuyện với CEO: giao yêu cầu mới, trả lời `R1`, báo tiền về, góp vốn, rút vốn |
 
-Báo cáo đầy đủ là file `BAO-CAO.html` trong thư mục. Bấm đúp để mở, trang tự cập nhật khi đang mở.
+Báo cáo đầy đủ: trên máy, bấm đúp `BAO-CAO.html` trong thư mục, trang tự cập nhật khi đang mở. Trên cloud, gõ `/paygrid:report`, CEO gửi bạn một file báo cáo để mở.
 
 ## Chạy 24/7 trên máy của bạn
 
@@ -45,7 +54,7 @@ Mỗi lượt dùng hạn mức gói Claude của bạn. Muốn đỡ tốn, nh�
 
 ### Riêng cho máy Mac
 
-- Đặt thư mục `CEO-MMO` trong thư mục cá nhân, **không** đặt trong Documents, Desktop hay iCloud Drive.
+- Clone repository vào thư mục cá nhân, **không** đặt trong Documents, Desktop hay iCloud Drive.
 - File `CHAY-247.command` cần Claude Code bản dòng lệnh. Mở Terminal, dán dòng này, xong gõ `claude` để đăng nhập một lần:
 
   ```bash
@@ -57,13 +66,13 @@ Mỗi lượt dùng hạn mức gói Claude của bạn. Muốn đỡ tốn, nh�
 
 ## Chạy trên runner, không cần bật máy
 
-Sổ sách được lưu trong một kho GitHub. Kho phải để **Private** vì có số tài khoản và doanh thu; gặp kho công khai, plugin từ chối chạy. Chọn **một** cách:
+Chọn **một** cách:
 
-**Phiên Claude trên cloud.** Thêm plugin tại [claude.ai/customize/plugins](https://claude.ai/customize/plugins) (chọn thêm marketplace `minhshayne/paygrid`), mở một phiên mới ở [claude.ai/code](https://claude.ai/code) với kho riêng tư đó, gõ `/paygrid:run`. CEO tạo lịch tự gọi lại, dày nhất 1 tiếng một lượt. Xem và tắt lịch tại [claude.ai/code/routines](https://claude.ai/code/routines).
+**Phiên Claude trên cloud.** Cài như bước 2 ở trên, gõ `/paygrid:run`. CEO tạo lịch tự gọi lại, dày nhất 1 tiếng một lượt. Xem và tắt lịch tại [claude.ai/code/routines](https://claude.ai/code/routines).
 
 **GitHub Actions**, kể cả runner riêng của bạn:
 
-1. Mở Claude Code trên máy, trong bản sao của kho riêng tư, gõ `/paygrid:run github`.
+1. Mở Claude Code trên máy, trong thư mục đã clone, gõ `/paygrid:run github`.
 2. Chạy `claude setup-token`, rồi lưu mã nhận được vào Settings, Secrets and variables, Actions của kho với tên `CLAUDE_CODE_OAUTH_TOKEN`. Đừng dán mã này vào chat.
 3. Vào tab **Actions**, chọn **CEO MMO**, bấm **Run workflow** để chạy thử. Sau đó cứ 4 tiếng một lượt.
 
@@ -108,7 +117,17 @@ Khi chạy một mình, CEO chỉ được tìm kiếm web, làm file trong thư
 
 ## Dữ liệu của bạn
 
-Báo cáo và sổ sách nằm trong thư mục trên máy bạn, plugin không gửi đi đâu, trừ khi bạn chọn chạy trên runner: khi đó chúng nằm trong kho GitHub riêng tư của bạn. Nội dung trao đổi vẫn đi qua Claude như mọi cuộc trò chuyện khác. Sao lưu bằng cách chép cả thư mục.
+Mọi thông tin được lưu trong **repository riêng tư của bạn** trên GitHub, ở đầu và cuối mỗi lượt làm việc:
+
+| Thư mục | Có gì |
+|---|---|
+| `mmo-data/` | sổ thu chi, quyết định, trao đổi giữa CEO và nhân viên |
+| `so-tay/` | sổ tay của CEO, bài học |
+| `du-an/` | sản phẩm, bài đăng, tài liệu từng dự án |
+
+- Đổi máy, hay chuyển giữa máy và cloud: mở lại đúng repository đó là làm tiếp, không mất gì. Bản trên máy chỉ là bản sao.
+- Plugin không có máy chủ riêng, tác giả plugin không thấy dữ liệu của bạn. Nội dung trao đổi vẫn đi qua Claude như mọi cuộc trò chuyện khác.
+- Đừng chuyển repository sang Public và đừng mời người lạ vào. Lịch sử git giữ cả những gì đã xóa.
 
 Sau khi cập nhật plugin, gõ `/paygrid:setup` để làm mới báo cáo. Dữ liệu được giữ nguyên.
 

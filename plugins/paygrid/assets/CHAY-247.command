@@ -34,6 +34,8 @@ while :; do
     echo "Lượt này không chạy được (có thể hết hạn mức, mất mạng hoặc chưa đăng nhập)."
   fi
   cat mmo-data/loi.txt >&2
+  # Lưu sổ vào repository, kể cả khi lượt vừa rồi dừng giữa chừng
+  if git remote get-url origin >/dev/null 2>&1; then bash mmo.sh dong-bo; fi
   if grep -q "has not been trusted" mmo-data/loi.txt; then
     echo
     echo "Thư mục này chưa được tin cậy nên CEO không được phép làm gì."
