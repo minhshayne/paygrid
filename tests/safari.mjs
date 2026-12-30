@@ -6,7 +6,9 @@ const goc = 'http://127.0.0.1:4455';
 const may = spawn('safaridriver', ['-p', '4455'], { stdio: 'inherit' });
 const cho = (ms) => new Promise((x) => setTimeout(x, ms));
 const goi = async (cach, duong, than) => {
-  const tl = await fetch(goc + duong, { method: cach, body: than && JSON.stringify(than) });
+  const tl = await fetch(goc + duong, { method: cach, body: than && JSON.stringify(than), signal: AbortSignal.timeout(30000) }).catch((e) => {
+    throw new Error(`${cach} ${duong}: ${e.cause?.code ?? e.message}`);
+  });
   const { value } = await tl.json();
   if (!tl.ok) throw new Error(JSON.stringify(value));
   return value;

@@ -21,6 +21,7 @@ jobs:
           env -u LANG -u LC_ALL PATH="/usr/bin:/bin:/usr/sbin:/sbin:$RUNNER_TEMP/chi-node" MMO_BASH=/bin/bash /bin/bash tests/test.sh
       - name: Safari mở được báo cáo
         if: runner.os == 'macOS'
+        timeout-minutes: 3
         run: |
           mkdir "$HOME/CEO-MMO" && cd "$HOME/CEO-MMO"
           /bin/bash "$GITHUB_WORKSPACE/plugins/paygrid/scripts/mmo.sh" khoi-tao --ten "Xưởng số"
@@ -30,6 +31,7 @@ jobs:
           sudo safaridriver --enable
           node "$GITHUB_WORKSPACE/tests/safari.mjs" "$HOME/CEO-MMO"
       - name: Claude Code cài được plugin
+        if: always()
         run: |
           curl -fsSL https://claude.ai/install.sh | bash
           export PATH="$HOME/.local/bin:$PATH"
