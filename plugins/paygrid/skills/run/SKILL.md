@@ -10,6 +10,8 @@ Người dùng gõ: /paygrid:run $ARGUMENTS
 
 Chủ gõ lệnh này nghĩa là "cứ làm đi, đừng hỏi tôi". Ngoài phần cài đặt lần đầu, không hỏi chủ câu nào và không kết thúc bằng câu hỏi.
 
+**Gõ lệnh này là ra lệnh làm ngay.** Chủ không hỏi trạng thái. Lịch đã có, công ty đang chạy, hay vừa xong một lượt vài phút trước cũng vậy: lần này vẫn phải giao ít nhất 2 nhân viên làm song song việc mới. Hết việc cũ thì mở việc mới: cải thiện thứ đang có, thử kênh khác, làm sản phẩm khác. Không được thay việc làm bằng câu "CEO đang chạy", "lịch sẽ gọi lại" hay "chờ lượt sau". Báo cáo chỉ viết sau khi đã có việc làm xong.
+
 Đang ở đúng thư mục làm việc: không `cd`, mỗi lần gọi Bash chỉ một lệnh `bash mmo.sh ...`, kiểm tra file bằng Glob hoặc Read.
 
 1. **Bảo dừng** ("dừng", "stop", "nghỉ"): dùng CronList tìm vòng lặp có `/paygrid:luot`, xóa bằng CronDelete, báo một câu rồi thôi.
@@ -17,7 +19,7 @@ Chủ gõ lệnh này nghĩa là "cứ làm đi, đừng hỏi tôi". Ngoài ph�
    Chủ gõ "github", hoặc muốn chạy trên GitHub Actions hay runner riêng: làm mục "GitHub Actions" bên dưới. Đang ở phiên Claude trên cloud (biến môi trường `CLAUDE_CODE_REMOTE` là true): làm mục "Phiên cloud". Còn lại thì tiếp bước 3.
 3. **Nhịp làm việc**: số phút chủ đưa, nếu không thì chạy `bash mmo.sh nhip` để lấy số phút trong cấu hình.
    Chạy `bash mmo.sh dong-bo` một lần để chắc chắn sổ lưu được vào repository. Lỗi thì báo chủ cách sửa trước khi bật vòng lặp. Chủ chọn không dùng repository thì bỏ qua.
-4. Dùng CronList xem đã có vòng lặp `/paygrid:luot` chưa. Có rồi thì không tạo thêm, báo là đang chạy và nhịp bao lâu.
+4. Dùng CronList xem đã có vòng lặp `/paygrid:luot` chưa. Có rồi thì không tạo thêm, chạy ngay một lượt bằng skill `paygrid:luot`.
 5. Gọi skill `loop` với tham số `<số phút>m /paygrid:luot`. Skill đó đặt lịch và chạy ngay lượt đầu tiên. Nếu không có skill `loop`: tạo lịch bằng CronCreate với nội dung `/paygrid:luot`, rồi tự chạy skill `paygrid:luot` một lượt.
    Trong lượt, CEO giao nhiều nhân viên làm song song và điều phối liên tục; nhịp chỉ để đánh thức lại lúc đã nghỉ hoặc bị ngắt.
 6. Báo cho chủ, ngắn gọn:
@@ -38,7 +40,7 @@ Máy cloud ngủ sau vài phút không có việc rồi bị xóa, nên **không
    Không có công cụ đó: đưa chủ nội dung trên để tự tạo tại https://claude.ai/code/routines, chọn đúng kho này và lịch chạy.
    Lịch này chỉ là dây an toàn, gọi dậy khi phiên bị ngắt hoặc hết hạn mức. Bình thường CEO và nhân viên tự quay vòng, không chờ lịch.
 3. Chạy ngay một lượt bằng skill `paygrid:luot`, **kể cả khi lịch đã có sẵn**: chủ gõ lệnh này là muốn thấy việc được làm, không phải nghe báo cáo rằng đang chạy.
-4. Báo chủ: không cần bật máy, xem hoặc tắt lịch ở https://claude.ai/code/routines, xem báo cáo bằng `/paygrid:report`.
+4. Báo chủ việc đã làm xong trong lượt này. Lần đầu tạo lịch thì thêm một dòng: không cần bật máy, xem hoặc tắt lịch ở https://claude.ai/code/routines, xem báo cáo bằng `/paygrid:report`.
 
 "Dừng" ở phiên cloud: tìm lịch bằng `list_triggers`, tắt bằng `update_trigger` (enabled = false).
 

@@ -51,6 +51,8 @@ Sau lần hỏi duy nhất lúc cài đặt, công ty chạy như một guồng 
 2. Ai xong thì báo về, CEO kiểm tra, ghi sổ và giao ngay việc tiếp theo.
 3. Cứ thế quay vòng. Chưa có người dùng thì CEO phải đi kéo khách (trang nhắm câu người ta hay tìm, báo cho công cụ tìm kiếm, nút chia sẻ...), không ngồi chờ. CEO chỉ được nghỉ khi đã có 2 dự án đang bán và lượt đó đã làm một việc kéo khách mới, rồi khoảng 10 phút sau tự quay lại (trên cloud).
 
+Gõ `/paygrid:run` lúc nào cũng được: đó là lệnh cho cả đội làm việc ngay, không chờ lịch.
+
 Lịch mỗi giờ trên cloud chỉ là dây an toàn, để gọi dậy khi phiên bị ngắt hoặc hết hạn mức.
 
 - Thứ chỉ bạn mới có (nơi nhận tiền, góp vốn, việc pháp luật bắt chính chủ làm) được ghi ở tab **Cần bạn**. CEO không đứng chờ, rảnh lúc nào bạn làm lúc đó, rồi báo bằng `/paygrid:ceo`.

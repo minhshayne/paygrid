@@ -362,8 +362,8 @@ case $lenh in
   nghi)
     can_thu_muc
     can ly-do "$ly_do"
-    p= bat_dau= bao_cao_cu= keo_cu=
-    read -r p bat_dau _ _ bao_cao_cu keo_cu 2>/dev/null <mmo-data/.dang-luot
+    p= bat_dau= bao_cao_cu= keo_cu= ep=
+    read -r p bat_dau _ _ bao_cao_cu keo_cu ep 2>/dev/null <mmo-data/.dang-luot
     # Chưa hết giờ của lượt thì chỉ được nghỉ khi đã có việc làm thật và hai dự án đang bán, chờ thị trường trả lời
     if [ -n "$bat_dau" ] && [ $(($(date +%s) - bat_dau)) -lt $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
       # Chưa có nơi nhận tiền thì chưa bán được gì: đòi "đang bán" lúc đó là khóa CEO trong một cửa không bao giờ mở
@@ -380,6 +380,7 @@ case $lenh in
           ;;
       esac
       [ "$(so_bao_cao)" -gt "${bao_cao_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa nhân viên nào làm gì. Giao 2-3 việc song song: đo kết quả dự án đang bán, sửa điểm nghẽn, mở thêm kênh hoặc dự án mới."
+      [ "$ep" != 1 ] || [ $(($(so_bao_cao) - ${bao_cao_cu:-0})) -ge 2 ] || loi "chưa được nghỉ: chủ vừa gõ /paygrid:run để cả đội làm việc ngay, mà mới có 1 nhân viên làm xong. Giao thêm việc."
       [ "$(so_keo_khach)" -gt "${keo_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa làm gì để người lạ biết tới sản phẩm. Chưa có người dùng là việc phải làm, không phải thứ để chờ. Giao paygrid:marketing, paygrid:san-xuat, paygrid:tai-khoan song song, tự làm ngay cách khả thi nhất (trang mới nhắm câu người ta hay tìm, báo IndexNow, nút chia sẻ, kênh công cụ tự đăng được), rồi ghi bằng: bash mmo.sh keo-khach --du-an ID --kenh ... --link https://..."
     fi
     khoa

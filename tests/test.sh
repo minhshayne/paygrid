@@ -129,7 +129,7 @@ bai=$(nap paygrid:sale)
 bang 'nhân viên mới nhận bài học chung và của nghề mình, không nhận của nghề khác' '1 1 0' "$(grep -c 'Hỏi khối lớp "trước"' <<<"$bai") $(grep -c 'Giao file đã ghi xong' <<<"$bai") $(grep -c 'chỉ marketing' <<<"$bai")"
 bang 'nhân viên thời vụ nhận bài học chung' 1 "$(nap general-purpose | grep -c 'Giao file đã ghi xong')"
 bang 'nạp bài học không ghi thêm vào sổ' "$n" "$(doc 'D.length')"
-nhac() { gui '{"session_id":"'"$1"'","hook_event_name":"UserPromptSubmit","prompt":"'"$2"'"}' "$T"; }
+nhac() { gui '{"session_id":"'"$1"'","hook_event_name":"UserPromptSubmit","prompt":"'"$2"'"}' "$T" >/dev/null; }
 quyen() { gui '{"session_id":"'"$1"'","hook_event_name":"PermissionRequest","tool_name":"Bash","tool_input":{"command":"python3 -"}}' "$T" | grep -c '"behavior":"deny"'; }
 bang 'có chủ thì để Claude hỏi chủ' 0 "$(quyen p1)"
 nhac p1 '/paygrid:luot'
@@ -184,6 +184,12 @@ bang 'đang chạy, chủ nhắn CEO: hộp xác nhận vẫn hiện cho chủ' 
 bang 'và trả lời xong vẫn phải làm tiếp' 1 "$(het p1 | grep -c '"block"')"
 nhac p1 '/paygrid:ceo dừng'
 bang 'bảo CEO dừng là dừng' '' "$(het p1)"
+loi_run=$(gui '{"session_id":"p1","hook_event_name":"UserPromptSubmit","prompt":"/paygrid:run"}' "$T")
+bang 'gõ run thì CEO được dặn làm ngay' 1 "$(printf '%s' "$loi_run" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).hookSpecificOutput.additionalContext' | grep -c 'NGAY BÂY GIỜ')"
+goi p1 Skill '{"skill":"paygrid:luot"}'
+for _ in 1 2 3 4 5; do het p1 >/dev/null; done
+bang 'vừa gõ run mà chưa ai làm thì không thả sớm' 1 "$(het p1 | grep -c 'muốn thấy đội làm việc ngay')"
+bang 'nhưng vẫn có phanh' '' "$(het p1)"
 bang 'các hook này không ghi vào sổ' "$n" "$(doc 'D.length')"
 mkdir "$T/khac"
 gui '{"hook_event_name":"SubagentStop","agent_type":"x","last_assistant_message":"y"}' "$T/khac"
