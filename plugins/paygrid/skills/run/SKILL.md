@@ -31,7 +31,7 @@ Chủ gõ lệnh này nghĩa là "cứ làm đi, đừng hỏi tôi". Ngoài ph�
 Máy cloud ngủ sau vài phút không có việc rồi bị xóa, nên **không dùng `loop` hay CronCreate**: vòng lặp sẽ chết theo máy.
 
 1. Chạy `bash mmo.sh dong-bo`. Báo không phải kho git hoặc kho công khai thì dừng, hướng dẫn chủ: tạo kho GitHub **riêng tư**, mở phiên cloud mới với kho đó rồi gõ lại `/paygrid:run`.
-2. Dùng ToolSearch tìm công cụ `create_trigger` và `list_triggers`. Đã có lịch "CEO MMO" thì không tạo thêm. Chưa có thì tạo lịch gọi lại **chính phiên này**, nhịp 1 tiếng (mức dày nhất được phép; chủ muốn thưa hơn thì theo chủ), nội dung:
+2. Dùng ToolSearch tìm công cụ `create_trigger` và `list_triggers`. Đã có lịch "CEO MMO" gọi **phiên này** thì không tạo thêm. Lịch đó gọi một phiên khác của **cùng kho này** (xem bằng `get_session`; phiên cũ còn chạy bản plugin cũ) thì tắt nó bằng `update_trigger` (enabled = false) rồi tạo lịch mới cho phiên này. Lịch của kho khác thì để yên. Chưa có thì tạo lịch gọi lại **chính phiên này**, nhịp 1 tiếng (mức dày nhất được phép; chủ muốn thưa hơn thì theo chủ), nội dung:
 
    > Chạy /paygrid:luot, làm liên tục tới khi hết việc làm được, tự quyết mọi thứ, không hỏi chủ. Đầu và cuối lượt chạy `bash mmo.sh dong-bo`; chủ cho phép lệnh đó đẩy sổ lên nhánh chính của kho này.
 
