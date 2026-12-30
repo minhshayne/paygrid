@@ -43,14 +43,21 @@ Plugin cho Claude: một CEO AI cùng đội nhân viên AI giúp bạn kiếm t
 
 Báo cáo đầy đủ: trên máy, bấm đúp `BAO-CAO.html` trong thư mục, trang tự cập nhật khi đang mở. Trên cloud, gõ `/paygrid:report`, CEO gửi bạn một file báo cáo để mở.
 
+## CEO tự quyết, không dừng lại hỏi
+
+Sau lần hỏi duy nhất lúc cài đặt, CEO làm việc liên tục: xong việc này sang việc khác, tự chọn hướng đi, giá, tên, nội dung. Nó chỉ nghỉ khi mọi dự án đều đang chờ kết quả bên ngoài, rồi tự quay lại ở nhịp sau.
+
+- Thứ chỉ bạn mới có (số tài khoản nhận tiền, góp vốn, OTP, xác minh danh tính) được ghi ở tab **Cần bạn**. CEO không đứng chờ, rảnh lúc nào bạn làm lúc đó, rồi báo bằng `/paygrid:ceo`.
+- Việc này được chặn bằng hệ thống chứ không chỉ dặn bằng lời: trong lượt làm việc, CEO không mở được hộp câu hỏi, và định dừng giữa chừng thì bị gọi làm tiếp.
+- Có phanh chống chạy lãng phí: ba lần liền không làm được gì mới, hoặc một lượt quá 4 tiếng, thì nghỉ tới nhịp sau.
+- Làm liên tục thì **tốn hạn mức gói Claude nhanh hơn**. Hết hạn mức thì CEO ngừng, nhịp sau khi có lại hạn mức sẽ tự làm tiếp. Muốn dừng hẳn: `/paygrid:run dừng`.
+
 ## Chạy 24/7 trên máy của bạn
 
 Máy phải bật và không ngủ. Chọn **một** cách:
 
 - `/paygrid:run`, rồi để cửa sổ Claude mở. Vòng lặp tự hết hạn sau 30 ngày, gõ lại để chạy tiếp.
 - Bấm đúp `CHAY-247.command` (Mac) hoặc `CHAY-247.bat` (Windows). Cần có bản dòng lệnh của Claude Code. Đóng cửa sổ để dừng.
-
-Mỗi lượt dùng hạn mức gói Claude của bạn. Muốn đỡ tốn, nhắn `/paygrid:ceo làm việc mỗi 2 tiếng một lần`.
 
 ### Riêng cho máy Mac
 
@@ -74,7 +81,7 @@ Chọn **một** cách:
 
 1. Mở Claude Code trên máy, trong thư mục đã clone, gõ `/paygrid:run github`.
 2. Chạy `claude setup-token`, rồi lưu mã nhận được vào Settings, Secrets and variables, Actions của kho với tên `CLAUDE_CODE_OAUTH_TOKEN`. Đừng dán mã này vào chat.
-3. Vào tab **Actions**, chọn **CEO MMO**, bấm **Run workflow** để chạy thử. Sau đó cứ 4 tiếng một lượt.
+3. Vào tab **Actions**, chọn **CEO MMO**, bấm **Run workflow** để chạy thử. Sau đó cứ 4 tiếng một lượt, mỗi lượt khoảng 10 phút để đỡ tốn phút Actions miễn phí. Muốn lâu hơn, tạo biến `PAYGRID_LUOT_PHUT`.
 
 Dùng runner riêng (Linux hoặc Mac): tạo biến `PAYGRID_RUNNER` với giá trị là nhãn của runner, ví dụ `self-hosted`. Không ở Việt Nam: tạo biến `PAYGRID_TZ`, ví dụ `Asia/Tokyo`.
 

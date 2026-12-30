@@ -107,6 +107,30 @@ nhac p1 '<task-notification>xong'
 bang 'phiên khác hoặc báo cáo nền không tắt chế độ vòng lặp' 1 "$(quyen p1)"
 nhac p1 '/paygrid:ceo góp 500k'
 bang 'chủ quay lại thì hỏi chủ' 0 "$(quyen p1)"
+# làm liên tục, không dừng lại hỏi
+goi() { gui '{"session_id":"'"$1"'","hook_event_name":"PreToolUse","tool_name":"'"$2"'","tool_input":'"$3"'}' "$T"; }
+het() { gui '{"session_id":"'"$1"'","hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"Bạn chọn A hay B?","background_tasks":['"$2"'],"session_crons":[]}' "$T"; }
+nhac p1 'dừng lại nhé'
+bang 'ngoài lượt làm việc thì được dừng' '' "$(het p1)"
+bang 'chủ đang ở đó thì được hỏi' '' "$(goi p1 AskUserQuestion '{"questions":[]}')"
+goi p1 Skill '{"skill":"paygrid:luot"}'
+bang 'trong lượt: không được hỏi chủ' deny "$(goi p1 AskUserQuestion '{"questions":[]}' | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).hookSpecificOutput.permissionDecision')"
+bang 'trong lượt: không khép lượt bằng câu hỏi' deny "$(goi p1 WrapUp '{"recap":"x","ask":"A?"}' | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).hookSpecificOutput.permissionDecision')"
+bang 'khép lượt không kèm câu hỏi thì được' '' "$(goi p1 WrapUp '{"recap":"x"}')"
+bang 'chưa xong mà dừng thì bị giữ lại' block "$(het p1 | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).decision')"
+bang 'đang chờ nhân viên chạy nền thì không giữ' '' "$(het p1 '{"id":"a","type":"subagent","status":"running"}')"
+bang 'cửa sổ khác không bị giữ' '' "$(het p2)"
+nhac p1 '/paygrid:report'
+bang 'chủ chen ngang: trả lời xong vẫn làm tiếp' 1 "$(het p1 | grep -c '"block"')"
+bang 'và lại không được hỏi' 1 "$(goi p1 AskUserQuestion '{}' | grep -c deny)"
+het p1 >/dev/null
+bang 'phanh: đứng yên quá 3 lần thì cho nghỉ' '' "$(het p1)"
+nhac p1 'Chạy /paygrid:luot một lượt'
+bang 'lịch gọi lượt mới thì giữ lại' 1 "$(het p1 | grep -c '"block"')"
+bang 'phanh: quá giờ thì cho nghỉ' '' "$(PAYGRID_LUOT_PHUT=0 het p1)"
+nhac p1 '/paygrid:luot'
+nhac p1 '/paygrid:run dừng'
+bang 'chủ bảo dừng là dừng' '' "$(het p1)"
 bang 'các hook này không ghi vào sổ' "$n" "$(doc 'D.length')"
 mkdir "$T/khac"
 gui '{"hook_event_name":"SubagentStop","agent_type":"x","last_assistant_message":"y"}' "$T/khac"
@@ -151,6 +175,17 @@ bang 'thiếu kiên nhẫn không làm trùng mã' '50 50' "$(doc 'D.filter(d=>d
 (exit 0) & chet=$!; wait $chet
 echo "$chet.1" >mmo-data/.khoa-ghi
 KHOA_CHO=3 dung 'khóa bị bỏ lại thì tự gỡ' noi_dung x quyet-dinh --tieu-de sau
+sai 'chưa có dự án thì chưa được nghỉ' 'chưa được nghỉ' mmo nghi --ly-do 'hết việc'
+mmo du-an --id d --ten D --trang-thai dang-lam >/dev/null
+echo "p $(date +%s) 0 1" >mmo-data/.dang-luot
+sai 'mới một dự án thì chưa được nghỉ' 'mở dự án thứ hai' mmo nghi --ly-do 'chờ'
+export PAYGRID_LUOT_PHUT=0
+dung 'hết giờ thì được nghỉ dù mới một dự án' mmo nghi --ly-do 'chờ'
+unset PAYGRID_LUOT_PHUT
+mmo du-an --id d2 --ten D2 --trang-thai dang-ban >/dev/null
+echo "p $(date +%s) 0 1" >mmo-data/.dang-luot
+dung 'hết việc thì nghỉ' mmo nghi --ly-do 'chờ khách "A"'
+bang 'nghỉ là hết lượt, có ghi lý do' 'Nghỉ tới lượt sau: chờ khách "A"|0' "$(doc 'D.filter(d=>d.toi=="user").pop().nd')|$(ls -A mmo-data | grep -c dang-luot)"
 bang 'không để lại khóa' '' "$(ls -A mmo-data | grep khoa)"
 cd "$T"
 

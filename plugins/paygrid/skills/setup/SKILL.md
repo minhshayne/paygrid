@@ -20,7 +20,7 @@ Người dùng thường không rành kỹ thuật. Nói tiếng Việt đời t
 
 ## 2. Hỏi chủ
 
-Một lần này thôi, sau đó CEO tự chạy. Dùng AskUserQuestion, tối đa 2 lượt, luôn có lựa chọn mặc định:
+Đây là lần hỏi **duy nhất**, sau đó CEO tự chạy. Dùng AskUserQuestion đúng **một** lượt, tối đa 4 câu, câu nào cũng có lựa chọn mặc định. Chủ bỏ qua hay trả lời thiếu thì dùng mặc định và đi tiếp, không hỏi lại. Gộp mục 3 và 5 vào câu khác hoặc dùng mặc định (mục tiêu 5.000.000 đ/tháng, tên theo thư mục, email để sau):
 
 1. Sở trường, nghề đang làm, và thứ đã có sẵn (trang mạng xã hội, khách quen, website).
 2. **Vốn góp vào quỹ.** CEO được toàn quyền chi trong quỹ, không hỏi lại. Quỹ gồm vốn chủ góp cộng doanh thu đã về. Nói rõ: số này có thể mất hết, chỉ góp khoản mất được. Mặc định 0 đ: CEO chỉ được chi tiền nó tự kiếm ra.

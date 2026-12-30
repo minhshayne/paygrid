@@ -44,7 +44,10 @@ jobs:
           claude plugin marketplace add minhshayne/paygrid
           claude plugin install paygrid@paygrid
       - name: CEO làm một lượt
+        timeout-minutes: 35
         env:
+          # Sau số phút này CEO không bị giữ lại làm thêm việc mới, để đỡ tốn phút Actions. Tăng lên nếu dùng runner riêng.
+          PAYGRID_LUOT_PHUT: ${{ vars.PAYGRID_LUOT_PHUT || 10 }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CHI_DAO: ${{ inputs.chi_dao }}

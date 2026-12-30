@@ -1,5 +1,5 @@
 {
-  "description": "Tự ghi trao đổi giữa CEO và nhân viên AI vào báo cáo, nạp bài học cũ cho nhân viên, và không để vòng lặp treo ở hộp hỏi quyền (chỉ trong thư mục đã cài CEO MMO)",
+  "description": "Giữ CEO làm việc liên tục, không dừng lại hỏi chủ; tự ghi trao đổi với nhân viên AI vào báo cáo; nạp bài học cũ cho nhân viên (chỉ trong thư mục đã cài CEO MMO)",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -25,7 +25,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Agent|Task|SubagentHandback",
+        "matcher": "Agent|Task|SubagentHandback|Skill|AskUserQuestion|WrapUp",
         "hooks": [
           {
             "type": "command",
@@ -47,6 +47,17 @@
       }
     ],
     "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
       {
         "hooks": [
           {

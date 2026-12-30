@@ -8,6 +8,8 @@ allowed-tools: Skill(loop), CronCreate, CronList, CronDelete, ToolSearch
 
 Người dùng gõ: /paygrid:run $ARGUMENTS
 
+Chủ gõ lệnh này nghĩa là "cứ làm đi, đừng hỏi tôi". Ngoài phần cài đặt lần đầu, không hỏi chủ câu nào và không kết thúc bằng câu hỏi.
+
 Đang ở đúng thư mục làm việc: không `cd`, mỗi lần gọi Bash chỉ một lệnh `bash mmo.sh ...`, kiểm tra file bằng Glob hoặc Read.
 
 1. **Bảo dừng** ("dừng", "stop", "nghỉ"): dùng CronList tìm vòng lặp có `/paygrid:luot`, xóa bằng CronDelete, báo một câu rồi thôi.
@@ -17,6 +19,7 @@ Người dùng gõ: /paygrid:run $ARGUMENTS
    Chạy `bash mmo.sh dong-bo` một lần để chắc chắn sổ lưu được vào repository. Lỗi thì báo chủ cách sửa trước khi bật vòng lặp. Chủ chọn không dùng repository thì bỏ qua.
 4. Dùng CronList xem đã có vòng lặp `/paygrid:luot` chưa. Có rồi thì không tạo thêm, báo là đang chạy và nhịp bao lâu.
 5. Gọi skill `loop` với tham số `<số phút>m /paygrid:luot`. Skill đó đặt lịch và chạy ngay lượt đầu tiên. Nếu không có skill `loop`: tạo lịch bằng CronCreate với nội dung `/paygrid:luot`, rồi tự chạy skill `paygrid:luot` một lượt.
+   Trong lượt, CEO làm hết việc này tới việc khác; nhịp chỉ là khoảng nghỉ trước khi xem lại lúc đã hết việc.
 6. Báo cho chủ, ngắn gọn:
    - CEO đã chạy, nhịp bao lâu, xem ở `BAO-CAO.html`.
    - Giữ máy bật, không cho ngủ, để cửa sổ Claude này mở. Đóng cửa sổ là dừng, gõ lại `/paygrid:run` để chạy tiếp. Vòng lặp tự hết hạn sau 30 ngày.
@@ -28,9 +31,9 @@ Người dùng gõ: /paygrid:run $ARGUMENTS
 Máy cloud ngủ sau vài phút không có việc rồi bị xóa, nên **không dùng `loop` hay CronCreate**: vòng lặp sẽ chết theo máy.
 
 1. Chạy `bash mmo.sh dong-bo`. Báo không phải kho git hoặc kho công khai thì dừng, hướng dẫn chủ: tạo kho GitHub **riêng tư**, mở phiên cloud mới với kho đó rồi gõ lại `/paygrid:run`.
-2. Dùng ToolSearch tìm công cụ `create_trigger` và `list_triggers`. Đã có lịch "CEO MMO" thì không tạo thêm. Chưa có thì tạo lịch gọi lại **chính phiên này**, nhịp tối thiểu 1 tiếng (nên 2 tiếng trở lên cho đỡ tốn hạn mức), nội dung:
+2. Dùng ToolSearch tìm công cụ `create_trigger` và `list_triggers`. Đã có lịch "CEO MMO" thì không tạo thêm. Chưa có thì tạo lịch gọi lại **chính phiên này**, nhịp 1 tiếng (mức dày nhất được phép; chủ muốn thưa hơn thì theo chủ), nội dung:
 
-   > Chạy /paygrid:luot một lượt. Đầu và cuối lượt chạy `bash mmo.sh dong-bo`; chủ cho phép lệnh đó đẩy sổ lên nhánh chính của kho này.
+   > Chạy /paygrid:luot, làm liên tục tới khi hết việc làm được, tự quyết mọi thứ, không hỏi chủ. Đầu và cuối lượt chạy `bash mmo.sh dong-bo`; chủ cho phép lệnh đó đẩy sổ lên nhánh chính của kho này.
 
    Không có công cụ đó: đưa chủ nội dung trên để tự tạo tại https://claude.ai/code/routines, chọn đúng kho này và lịch chạy.
 3. Chạy ngay lượt đầu bằng skill `paygrid:luot`.

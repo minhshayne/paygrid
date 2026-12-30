@@ -24,6 +24,7 @@ Lệnh (chạy trong thư mục làm việc):
   chi --so-tien N --du-an ID --noi-dung ND [--ngay YYYY-MM-DD]
         CEO toàn quyền chi trong quỹ. Ghi TRƯỚC khi trả tiền; bị từ chối nếu quỹ không đủ.
   huy --id M1 --ly-do L                       Hủy một dòng thu/chi ghi nhầm
+  nghi --ly-do L                              Kết thúc lượt làm việc khi thật sự hết việc làm được
   dong-bo                                     Lưu sổ vào repository của chủ và nhận phần mới từ nơi khác
   xuat                                        Báo cáo thành một file mang theo dữ liệu
 Chỉ chủ mới được quyết định (Claude sẽ hỏi lại trước khi chạy):
@@ -283,6 +284,27 @@ case $lenh in
       [ -f $f ] && sed -E "s/^((set )?GIAY=)[0-9]+/\1$((ck * 60))/" $f >$f.tmp && cat $f.tmp >$f && rm -f $f.tmp
     done
     echo "Đã lưu: mục tiêu $mt đ/tháng, mỗi $ck phút một lượt."
+    ;;
+
+  nghi)
+    can_thu_muc
+    can ly-do "$ly_do"
+    song=$(awk '
+      index($0, "mmo({\"t\":\"duan\"") == 1 {
+        match($0, /"id":"[^"]*"/); i = substr($0, RSTART + 6, RLENGTH - 7)
+        match($0, /"trang_thai":"[^"]*"/); t[i] = substr($0, RSTART + 14, RLENGTH - 15)
+      }
+      END { for (i in t) if (t[i] != "dung") c++; print c + 0 }' "$SO_CAI")
+    [ "$song" -gt 0 ] || loi "chưa được nghỉ: công ty chưa có dự án nào đang sống. Hãy tìm ý tưởng, tự chọn một cái và bắt tay làm."
+    p= bat_dau=
+    read -r p bat_dau _ 2>/dev/null <mmo-data/.dang-luot
+    if [ "$song" -lt 2 ] && [ -n "$bat_dau" ] && [ $(($(date +%s) - bat_dau)) -lt $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
+      loi "chưa được nghỉ: mới có 1 dự án và nó đang phải chờ. Hãy mở dự án thứ hai, chọn thứ công ty tự làm được nhiều nhất, và làm cho tới khi cũng phải chờ."
+    fi
+    khoa
+    ghi_chat "{\"t\":\"noi\",\"ts\":\"$(now)\",\"tu\":\"ceo\",\"toi\":\"user\",\"nd\":\"$(esc "Nghỉ tới lượt sau: $ly_do")\"}"
+    rm -f mmo-data/.dang-luot
+    echo "Đã khép lượt. Lưu sổ (dong-bo) nếu cần, rồi kết thúc bằng báo cáo ngắn, không đặt câu hỏi."
     ;;
 
   cai-runner) # chỉ chạy được từ bản trong plugin

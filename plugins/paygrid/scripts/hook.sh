@@ -20,19 +20,74 @@ case $raw in
 esac
 
 phien=$(printf '%s' "$raw" | sed -n 's/^{"session_id":"\([^"]*\)".*/\1/p')
+# Hai dấu, mỗi dấu mang mã phiên:
+#   .mot-minh   không có chủ ngồi trước máy: không được hỏi, không chờ hộp xin quyền
+#   .dang-luot  CEO đang trong một lượt chưa xong: "<phiên> <giờ bắt đầu> <số lần bị giữ mà không làm gì> <số dòng sổ>"
+MOT_MINH=mmo-data/.mot-minh
+DANG_LUOT=mmo-data/.dang-luot
+mot_minh() { [ -n "$phien" ] && [ "$(cat $MOT_MINH 2>/dev/null)" = "$phien" ]; }
+so_dong() { cat mmo-data/*.js | wc -l | tr -d ' '; }
+vao_luot() {
+  printf '%s' "$phien" >$MOT_MINH
+  echo "$phien $(date +%s) 0 $(so_dong)" >$DANG_LUOT
+}
+tu_choi() { # từ chối một công cụ, kèm lời chỉ dẫn
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$(esc "$1")"
+  exit 0
+}
+TU_QUYET="Chủ không ngồi đây để trả lời, và đã giao CEO toàn quyền quyết định. Hãy tự chọn phương án hợp lý nhất với thông tin đang có, ghi lại bằng bash mmo.sh quyet-dinh rồi làm tiếp. Thứ chỉ chủ mới có (số tài khoản nhận tiền, góp vốn, OTP, xác minh danh tính) thì ghi bằng bash mmo.sh xin rồi làm việc khác không phụ thuộc vào nó."
+
 case $raw in
-  # Đánh dấu phiên nào đang do vòng lặp điều khiển, phiên nào có chủ ngồi trước máy
   *'"hook_event_name":"UserPromptSubmit"'*)
     case $raw in
-      *'"prompt":"'*'/paygrid:luot'* | *'"prompt":"/paygrid:run'*) printf '%s' "$phien" >mmo-data/.mot-minh ;;
-      *'<task-notification>'*) ;; # nhân viên chạy nền báo về, không phải chủ gõ
-      *) [ "$(cat mmo-data/.mot-minh 2>/dev/null)" = "$phien" ] && rm -f mmo-data/.mot-minh ;;
+      *'"prompt":"/paygrid:run'*'dừng'* | *'"prompt":"/paygrid:run'*'stop'* | *'"prompt":"/paygrid:run'*'nghỉ'* | \
+        *'"prompt":"dừng'* | *'"prompt":"Dừng'* | *'"prompt":"stop'* | *'"prompt":"Stop'*) rm -f $MOT_MINH $DANG_LUOT ;;
+      *'"prompt":"'*'/paygrid:luot'*) vao_luot ;;
+      *'"prompt":"/paygrid:run'*) printf '%s' "$phien" >$MOT_MINH ;;
+      # nhân viên chạy nền báo về, không phải chủ gõ
+      *'<task-notification>'* | *'"prompt":"Another Claude session sent a message'* | *'[Subagent hand-back]'* | *'"prompt":"<agent-message'*) ;;
+      *) mot_minh && rm -f $MOT_MINH ;;
     esac
     exit 0
     ;;
+
+  # CEO tự gọi skill lượt làm việc (từ /paygrid:run, kể cả ngay sau lần cài đầu tiên)
+  *'"hook_event_name":"PreToolUse"'*'"tool_name":"Skill"'*)
+    case $raw in *'"skill":"paygrid:luot"'*) vao_luot ;; esac
+    exit 0
+    ;;
+  *'"hook_event_name":"PreToolUse"'*'"tool_name":"AskUserQuestion"'*)
+    mot_minh && tu_choi "$TU_QUYET"
+    exit 0
+    ;;
+  *'"hook_event_name":"PreToolUse"'*'"tool_name":"WrapUp"'*)
+    case $raw in *'"ask":'*) mot_minh && tu_choi "Không gửi câu hỏi cho chủ khi đang chạy một mình; gọi lại không kèm ask và actions. $TU_QUYET" ;; esac
+    exit 0
+    ;;
+
+  # CEO định kết thúc khi lượt chưa xong: giữ lại làm tiếp. Lối ra đúng là "bash mmo.sh nghi".
+  *'"hook_event_name":"Stop"'*)
+    p= bat_dau= dung_im= dong_cu=
+    read -r p bat_dau dung_im dong_cu 2>/dev/null <$DANG_LUOT
+    [ -n "$p" ] && [ "$p" = "$phien" ] || exit 0
+    # Đang chờ nhân viên chạy nền: họ xong thì phiên tự chạy tiếp
+    case $raw in *'"type":"subagent"'*) exit 0 ;; esac
+    dong=$(so_dong)
+    if [ "$dong" = "$dong_cu" ]; then dung_im=$((dung_im + 1)); else dung_im=1; fi
+    # Phanh: giữ 3 lần liền mà sổ không có gì mới, hoặc lượt đã quá dài, thì cho nghỉ tới lượt sau
+    if [ $dung_im -gt 3 ] || [ $(($(date +%s) - bat_dau)) -ge $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
+      rm -f $DANG_LUOT
+      exit 0
+    fi
+    echo "$phien $bat_dau $dung_im $dong" >$DANG_LUOT
+    printf '%s' "$phien" >$MOT_MINH
+    printf '{"decision":"block","reason":"%s"}\n' "$(esc "Lượt chưa xong, đừng dừng ở đây. Nếu bạn vừa hỏi chủ điều gì thì tự trả lời luôn. $TU_QUYET Bây giờ làm ngay việc tiếp theo gần đồng tiền nhất, đừng để dành cho lượt sau. Chỉ khi mọi dự án đều đang chờ kết quả bên ngoài hoặc chờ chủ, và không còn gì chuẩn bị trước được, thì cập nhật so-tay/CEO.md, chạy bash mmo.sh nghi --ly-do \"...\" rồi kết thúc.")"
+    exit 0
+    ;;
+
   # Không có ai bấm hộp hỏi quyền: từ chối ngay kèm chỉ dẫn, thay vì để vòng lặp đứng chờ cả đêm
   *'"hook_event_name":"PermissionRequest"'*)
-    if [ -n "$phien" ] && [ "$(cat mmo-data/.mot-minh 2>/dev/null)" = "$phien" ]; then
+    if mot_minh; then
       loi_nhan="CEO đang chạy một mình, không có chủ để bấm cho phép. Bash chỉ chạy được từng lệnh bash mmo.sh riêng lẻ (không cd, không nối lệnh, không python). Sửa file trong so-tay/ và du-an/ bằng công cụ Edit hoặc Write. Việc chỉ chủ được làm hoặc cần quyền khác: ghi yêu cầu bằng bash mmo.sh xin --loai viec, rồi làm việc khác."
       printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$(esc "$loi_nhan")"
     fi
