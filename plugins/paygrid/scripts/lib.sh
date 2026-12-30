@@ -34,42 +34,42 @@ esc() {
 }
 
 # Mỗi lần chỉ một tiến trình được ghi: nhiều nhân viên AI có thể ghi cùng lúc.
-# Trong khóa có tên người giữ. Chỉ phá khóa khi cùng một người giữ quá lâu và tiến trình đó đã chết
-# (máy tắt đột ngột...), không phá chỉ vì mình phải xếp hàng lâu.
-KHOA=mmo-data/.khoa
+# Khóa là một file mang tên người giữ, tạo bằng chế độ không ghi đè của bash. Đừng đổi sang mkdir:
+# mkdir của Ubuntu 26.04 (bản Rust) có lúc báo thành công cho hai tiến trình cùng tạo một thư mục.
+# Chỉ phá khóa khi người giữ đã chết (máy tắt đột ngột...), không phá chỉ vì mình phải xếp hàng lâu.
+KHOA=mmo-data/.khoa-ghi
 ten_khoa="$$.$RANDOM$RANDOM"
 
+gianh() { (set -C; echo "$ten_khoa" >"$1") 2>/dev/null; }
+nguoi_giu() { giu=; read -r giu 2>/dev/null <$KHOA; }
+
 khoa() {
-  local i=0 giu truoc= gioi_han=${KHOA_CHO:-100}
-  while ! mkdir $KHOA 2>/dev/null; do
-    giu=
-    read -r giu 2>/dev/null <$KHOA/ai
+  local i=0 giu truoc= gioi_han=${KHOA_CHO:-100} qua_lau
+  while ! gianh $KHOA; do
+    nguoi_giu
     [ "$giu" = "$truoc" ] || i=0
     truoc=$giu
     i=$((i + 1))
-    if [ $i -ge "$gioi_han" ]; then
-      # Chưa thấy tên người giữ thường là họ vừa lấy khóa, chưa kịp ghi tên: coi như còn sống.
-      # Quá hơn một phút thì phá cả khi còn sống: số tiến trình có thể đã được máy cấp cho chương trình khác.
-      if [ $i -ge $((gioi_han * 6 + 600)) ] || { [ -n "$giu" ] && ! kill -0 "${giu%%.*}" 2>/dev/null; }; then
-        [ $i -ge $((gioi_han * 6 + 600)) ] && rmdir $KHOA-don 2>/dev/null
-        if mkdir $KHOA-don 2>/dev/null; then
-          giu=
-          read -r giu 2>/dev/null <$KHOA/ai
-          [ "$giu" = "$truoc" ] && rm -rf $KHOA
-          rmdir $KHOA-don 2>/dev/null
-        fi
+    # Quá hơn một phút thì phá cả khi có vẻ còn sống: số tiến trình có thể đã được máy cấp cho chương trình khác
+    qua_lau=
+    [ $i -ge $((gioi_han * 6 + 600)) ] && qua_lau=1
+    if [ -n "$qua_lau" ] || { [ $i -ge "$gioi_han" ] && [ -n "$giu" ] && ! kill -0 "${giu%%.*}" 2>/dev/null; }; then
+      [ -n "$qua_lau" ] && rm -f $KHOA-don
+      if gianh $KHOA-don; then
+        nguoi_giu
+        [ "$giu" = "$truoc" ] && rm -f $KHOA
+        rm -f $KHOA-don
       fi
     fi
     sleep 0.1
   done
-  echo "$ten_khoa" >$KHOA/ai
   trap mo_khoa EXIT
 }
 
 mo_khoa() {
-  local giu=
-  read -r giu 2>/dev/null <$KHOA/ai
-  [ "$giu" = "$ten_khoa" ] && rm -rf $KHOA
+  local giu
+  nguoi_giu
+  [ "$giu" = "$ten_khoa" ] && rm -f $KHOA
   trap - EXIT
 }
 

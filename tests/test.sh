@@ -149,7 +149,7 @@ for i in $(seq 1 25); do noi_dung x quyet-dinh --tieu-de "$i" >/dev/null & done 
 wait
 bang 'thiếu kiên nhẫn không làm trùng mã' '50 50' "$(doc 'D.filter(d=>d.t=="quyetdinh").length+" "+new Set(D.filter(d=>d.t=="quyetdinh").map(d=>d.id)).size')"
 (exit 0) & chet=$!; wait $chet
-mkdir mmo-data/.khoa && echo "$chet.1" >mmo-data/.khoa/ai
+echo "$chet.1" >mmo-data/.khoa-ghi
 KHOA_CHO=3 dung 'khóa bị bỏ lại thì tự gỡ' noi_dung x quyet-dinh --tieu-de sau
 bang 'không để lại khóa' '' "$(ls -A mmo-data | grep khoa)"
 cd "$T"
