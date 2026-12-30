@@ -108,7 +108,7 @@ Khi chạy một mình, CEO chỉ được tìm kiếm web, làm file trong thư
 
 ## Dữ liệu của bạn
 
-Báo cáo và sổ sách nằm trong thư mục trên máy bạn, plugin không gửi đi đâu. Nội dung trao đổi vẫn đi qua Claude như mọi cuộc trò chuyện khác. Sao lưu bằng cách chép cả thư mục.
+Báo cáo và sổ sách nằm trong thư mục trên máy bạn, plugin không gửi đi đâu, trừ khi bạn chọn chạy trên runner: khi đó chúng nằm trong kho GitHub riêng tư của bạn. Nội dung trao đổi vẫn đi qua Claude như mọi cuộc trò chuyện khác. Sao lưu bằng cách chép cả thư mục.
 
 Sau khi cập nhật plugin, gõ `/paygrid:setup` để làm mới báo cáo. Dữ liệu được giữ nguyên.
 
@@ -117,7 +117,8 @@ Sau khi cập nhật plugin, gõ `/paygrid:setup` để làm mới báo cáo. D�
 ```
 plugins/paygrid/        plugin: skills (lệnh), agents (nhân viên), hooks (tự ghi trao đổi, nạp bài học), scripts (sổ sách), assets
 dashboard/          mã nguồn báo cáo: React + Astryx Design System, đóng gói thành một file HTML
-tests/test.sh       kiểm tra sổ sách, hook và file chạy 24/7
+tests/              kiểm tra sổ sách, hook, launcher, đồng bộ; safari.mjs mở báo cáo bằng Safari
+.github/workflows/  tự chạy các kiểm tra trên macOS và Ubuntu
 ```
 
 ```bash
