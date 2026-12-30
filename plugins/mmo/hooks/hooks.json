@@ -1,0 +1,16 @@
+{
+  "description": "Tự ghi mọi trao đổi giữa CEO và nhân viên AI vào báo cáo (chỉ trong thư mục đã chạy /mmo:setup)",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Agent|Task|SubagentHandback",
+        "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh\"", "timeout": 15 }]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [{ "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh\"", "timeout": 15 }]
+      }
+    ]
+  }
+}

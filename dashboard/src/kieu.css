@@ -1,0 +1,104 @@
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
+
+/* Figtree của theme thiếu nhiều chữ tiếng Việt có dấu */
+:root,
+[data-astryx-theme] {
+  --font-family-body: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-family-heading: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  background: var(--color-background-surface);
+}
+.trang {
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: var(--spacing-6) var(--spacing-4) var(--spacing-10);
+  font-family: var(--font-family-body);
+  color: var(--color-text-primary);
+}
+.hai-cot {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--spacing-6);
+  align-items: start;
+}
+.khong-ngat {
+  white-space: nowrap;
+}
+.thanh-loc {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: var(--spacing-2);
+  background: var(--color-background-surface);
+}
+.tin-ceo {
+  background: var(--color-background-blue);
+}
+.cat-ngan {
+  max-height: 200px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+
+.bieu-do {
+  position: relative;
+}
+.bieu-do svg {
+  display: block;
+  border-radius: var(--radius-inner);
+}
+.bieu-do .cot {
+  fill: var(--color-data-categorical-blue);
+}
+.bieu-do .cot[data-chon] {
+  filter: brightness(1.15);
+}
+.bieu-do .luoi {
+  stroke: var(--color-border);
+}
+.bieu-do .truc {
+  stroke: var(--color-border-emphasized);
+}
+.bieu-do text {
+  font-family: var(--font-family-body);
+  font-size: 12px;
+}
+.bieu-do .nhan-truc {
+  fill: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.bieu-do .nhan-dinh {
+  fill: var(--color-text-primary);
+  font-weight: 600;
+}
+.chu-giai {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  display: grid;
+  gap: 2px;
+  min-width: 150px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  background: var(--color-background-popover);
+  box-shadow: var(--shadow-med);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.chu-giai strong {
+  font-size: 14px;
+  color: var(--color-text-primary);
+}

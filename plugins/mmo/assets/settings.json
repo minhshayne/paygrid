@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(bash mmo.sh *)",
+      "WebSearch",
+      "WebFetch",
+      "Edit(./so-tay/**)",
+      "Edit(./du-an/**)"
+    ],
+    "ask": [
+      "Bash(bash mmo.sh duyet *)",
+      "Bash(bash mmo.sh cau-hinh *)"
+    ],
+    "deny": [
+      "Edit(./mmo-data/**)",
+      "Edit(./mmo.sh)",
+      "Edit(./BAO-CAO.html)",
+      "Edit(./.claude/**)"
+    ]
+  }
+}
