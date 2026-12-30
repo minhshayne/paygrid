@@ -28,7 +28,6 @@ jobs:
           /bin/bash mmo.sh du-an --id x --ten X --trang-thai dang-ban
           /bin/bash mmo.sh thu --so-tien 123000 --du-an x --noi-dung a --bang-chung b
           /bin/bash mmo.sh xuat
-          sudo safaridriver --enable
           node "$GITHUB_WORKSPACE/tests/safari.mjs" "$HOME/CEO-MMO"
       - name: Claude Code cài được plugin
         if: always()
