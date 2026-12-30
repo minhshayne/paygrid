@@ -1,0 +1,39 @@
+name: Kiểm tra
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  so-sach:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sổ sách, hook, launcher, đồng bộ (trên Mac là bash 3.2 và công cụ gốc của Apple)
+        run: |
+          /bin/bash --version | head -1
+          mkdir -p "$RUNNER_TEMP/chi-node" && ln -s "$(command -v node)" "$RUNNER_TEMP/chi-node/node"
+          env -u LANG -u LC_ALL PATH="/usr/bin:/bin:/usr/sbin:/sbin:$RUNNER_TEMP/chi-node" MMO_BASH=/bin/bash /bin/bash tests/test.sh
+      - name: Safari mở được báo cáo
+        if: runner.os == 'macOS'
+        run: |
+          mkdir "$HOME/CEO-MMO" && cd "$HOME/CEO-MMO"
+          /bin/bash "$GITHUB_WORKSPACE/plugins/paygrid/scripts/mmo.sh" khoi-tao --ten "Xưởng số"
+          /bin/bash mmo.sh du-an --id x --ten X --trang-thai dang-ban
+          /bin/bash mmo.sh thu --so-tien 123000 --du-an x --noi-dung a --bang-chung b
+          /bin/bash mmo.sh xuat
+          sudo safaridriver --enable
+          node "$GITHUB_WORKSPACE/tests/safari.mjs" "$HOME/CEO-MMO"
+      - name: Claude Code cài được plugin
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          export PATH="$HOME/.local/bin:$PATH"
+          claude plugin validate .
+          claude plugin validate plugins/paygrid
+          claude plugin marketplace add "$GITHUB_WORKSPACE"
+          claude plugin install paygrid@paygrid

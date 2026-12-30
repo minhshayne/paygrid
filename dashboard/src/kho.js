@@ -2,6 +2,7 @@
 // Mở bằng double-click (file://) thì trình duyệt cấm fetch, nhưng vẫn cho nạp thẻ <script>:
 // mỗi file dữ liệu là các dòng  mmo({...});  và hàm mmo() dưới đây gom chúng lại.
 
+// Bản "một file" (mmo.sh xuat) mang sẵn dữ liệu trong window.MMO_KEM
 window.mmo = (dong) => {
   const the = document.currentScript;
   if (the) (the.dong ??= []).push(dong);
@@ -9,6 +10,7 @@ window.mmo = (dong) => {
 
 // -> mảng dòng | null (không có file) | 'hong' (file lỗi cú pháp, hoặc đang được ghi dở)
 export function napFile(ten) {
+  if (window.MMO_KEM) return Promise.resolve(window.MMO_KEM[ten] ?? null);
   return new Promise((xong) => {
     const the = document.createElement('script');
     the.src = `mmo-data/${ten}.js?v=${Date.now()}`;

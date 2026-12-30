@@ -1,0 +1,73 @@
+# CEO MMO làm việc trên GitHub Actions, không cần bật máy của bạn.
+# Cần có trong Settings > Secrets and variables > Actions MỘT trong hai secret:
+#   CLAUDE_CODE_OAUTH_TOKEN  lấy bằng lệnh: claude setup-token   (dùng gói Claude của bạn)
+#   ANTHROPIC_API_KEY        khóa API                            (tính tiền theo lượng dùng)
+name: CEO MMO
+on:
+  schedule:
+    # Mỗi 4 tiếng. Kho riêng tư có số phút Actions miễn phí giới hạn mỗi tháng, chạy dày hơn dễ hết.
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      chi_dao:
+        description: Lời dặn riêng cho lượt này (không bắt buộc)
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: paygrid
+  cancel-in-progress: false
+jobs:
+  luot:
+    # Runner riêng: tạo biến PAYGRID_RUNNER trong Settings > Variables, ví dụ self-hosted
+    runs-on: ${{ vars.PAYGRID_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      PAYGRID_TZ: ${{ vars.PAYGRID_TZ }}
+    steps:
+      - name: Chỉ chạy trong kho riêng tư
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY" | grep -q '"private": *true' || {
+            echo "::error::Kho này đang công khai, sổ sách và số tài khoản sẽ bị lộ. Hãy chuyển sang Private."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # AI đọc nội dung từ web nên không để nó cầm chìa khóa của kho
+          persist-credentials: false
+      - name: Cài Claude Code và plugin
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          export PATH="$HOME/.local/bin:$PATH"
+          echo "$HOME/.local/bin" >>"$GITHUB_PATH"
+          claude plugin marketplace add minhshayne/paygrid
+          claude plugin install paygrid@paygrid
+      - name: CEO làm một lượt
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CHI_DAO: ${{ inputs.chi_dao }}
+        run: |
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY" ] || {
+            echo "::error::Chưa có secret CLAUDE_CODE_OAUTH_TOKEN hoặc ANTHROPIC_API_KEY."; exit 1; }
+          claude -p "/paygrid:luot $CHI_DAO" --settings .claude/settings.json
+      - name: Lưu sổ sách
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f mmo.sh ] || exit 0
+          git remote set-url origin "https://x-access-token:$GH_TOKEN@${GITHUB_SERVER_URL#https://}/$GITHUB_REPOSITORY.git"
+          bash mmo.sh dong-bo
+          bash mmo.sh xuat
+      - name: Báo cáo để tải về
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BAO-CAO
+          path: BAO-CAO-MOT-FILE.html
+          retention-days: 14
+          if-no-files-found: ignore

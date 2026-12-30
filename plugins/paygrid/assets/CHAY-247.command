@@ -5,7 +5,11 @@ cd "$(dirname "$0")" || exit 1
 export PATH="$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 if ! command -v claude >/dev/null 2>&1; then
-  echo "Chưa tìm thấy Claude Code trên máy này. Xem cách cài: https://code.claude.com/docs/en/setup"
+  echo "Chưa tìm thấy Claude Code bản dòng lệnh trên máy này. Mở Terminal, dán dòng sau rồi nhấn Enter:"
+  echo
+  echo "  curl -fsSL https://claude.ai/install.sh | bash"
+  echo
+  echo "Cài xong, gõ claude để đăng nhập một lần, rồi bấm đúp lại file này."
   read -r -p "Nhấn Enter để đóng..."
   exit 1
 fi

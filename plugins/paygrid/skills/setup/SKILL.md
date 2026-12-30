@@ -9,7 +9,9 @@ Người dùng thường không rành kỹ thuật. Nói tiếng Việt đời t
 ## 1. Kiểm tra thư mục
 
 - Đã có `mmo-data/so-cai.js`: chạy `bash "${CLAUDE_PLUGIN_ROOT}/scripts/mmo.sh" khoi-tao`, báo là báo cáo đã được cập nhật và dữ liệu còn nguyên, rồi dừng.
-- Thư mục đang chứa một dự án khác hoặc là thư mục cá nhân: khuyên tạo thư mục trống (ví dụ `CEO-MMO` trong Documents), mở Claude ở đó rồi gõ lại. Chỉ cài tại chỗ nếu họ vẫn muốn vậy.
+- Thư mục đang chứa một dự án khác hoặc là thư mục cá nhân: khuyên tạo thư mục trống `CEO-MMO`, mở Claude ở đó rồi gõ lại. Trên Mac đặt trong thư mục cá nhân (cạnh Documents, không nằm trong Documents, Desktop hay iCloud): macOS đồng bộ và chặn quyền ở các chỗ đó, dễ hỏng việc chạy nền. Chỉ cài tại chỗ nếu họ vẫn muốn vậy.
+
+- Phiên cloud (biến `CLAUDE_CODE_REMOTE` là true): thư mục phải là một kho GitHub **riêng tư** dành riêng cho việc này, vì sổ có số tài khoản và doanh thu. Cài xong thì chạy `bash mmo.sh dong-bo` ngay, không thì mất hết khi máy bị xóa.
 
 ## 2. Hỏi chủ
 

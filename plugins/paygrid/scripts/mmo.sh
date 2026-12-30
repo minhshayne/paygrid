@@ -24,6 +24,8 @@ Lệnh (chạy trong thư mục làm việc):
   chi --so-tien N --du-an ID --noi-dung ND [--ngay YYYY-MM-DD]
         CEO toàn quyền chi trong quỹ. Ghi TRƯỚC khi trả tiền; bị từ chối nếu quỹ không đủ.
   huy --id M1 --ly-do L                       Hủy một dòng thu/chi ghi nhầm
+  dong-bo                                     Lưu và nhận sổ qua kho GitHub (khi chạy trên runner)
+  xuat                                        Báo cáo thành một file mang theo dữ liệu
 Chỉ chủ mới được quyết định (Claude sẽ hỏi lại trước khi chạy):
   duyet --id R1 --ket-qua dong-y|tu-choi|xong [--loi "nguyên văn lời chủ"]
   von --so-tien N                             Chủ góp thêm vốn vào quỹ
@@ -159,6 +161,71 @@ chep_file() { # chép/cập nhật các file của plugin vào thư mục làm v
   return 0
 }
 
+kho_git() { # thư mục làm việc phải là gốc của một kho git có origin
+  command -v git >/dev/null 2>&1 && git remote get-url origin >/dev/null 2>&1 && [ -z "$(git rev-parse --show-prefix 2>/dev/null)" ]
+}
+
+chan_kho_cong_khai() { # sổ có số tài khoản và doanh thu của chủ
+  local url ten_kho
+  url=$(git remote get-url origin)
+  case $url in *github.com* | *127.0.0.1* | *localhost*) ;; *) return 0 ;; esac
+  ten_kho=$(printf '%s' "$url" | sed -n 's|.*[:/]\([^/:]*/[^/]*\)$|\1|p' | sed 's/\.git$//')
+  curl -fsS -m 10 "https://api.github.com/repos/$ten_kho" 2>/dev/null | grep -q '"private": *false' &&
+    loi "kho GitHub $ten_kho đang CÔNG KHAI, ai cũng xem được sổ sách và số tài khoản. Chủ cần chuyển kho sang Private rồi chạy lại."
+  return 0
+}
+
+them_dong() { # them_dong <file> <dòng> : thêm nếu chưa có
+  grep -qxF "$2" "$1" 2>/dev/null || printf '%s\n' "$2" >>"$1"
+}
+
+# Hai nơi cùng ghi: giữ sổ của kho chung, nối phần mới của mình vào sau và đánh lại mã để không trùng (M5 của hai bên)
+noi_so() { # noi_so <sổ của kho> <các dòng mới của mình>
+  awk '
+    function chu(k,  a) { if (match($0, "\"" k "\":\"[^\"]*\"")) { a = substr($0, RSTART + length(k) + 4, RLENGTH - length(k) - 5); return a } return "" }
+    function thay(k, moi) { match($0, "\"" k "\":\"[^\"]*\""); $0 = substr($0, 1, RSTART - 1) "\"" k "\":\"" moi "\"" substr($0, RSTART + RLENGTH) }
+    BEGIN { nhom["quyetdinh"] = "D"; nhom["xin"] = "R"; nhom["thu"] = nhom["chi"] = "M"; nhom["von"] = nhom["rut"] = "V"; nhom["baihoc"] = "B" }
+    { t = chu("t") }
+    NR == FNR { if (t in nhom) n[nhom[t]]++; if (t == "ngay") co[$0] = 1; print; next }
+    t == "ngay" && ($0 in co) { next }
+    {
+      if (t in nhom) {
+        cu = chu("id"); moi = nhom[t] (++n[nhom[t]]); doi[cu] = moi
+        if (cu != moi) { thay("id", moi); print "Đổi mã " cu " thành " moi " vì trùng với nơi khác; sửa lại nếu sổ tay có nhắc mã cũ." >"/dev/stderr" }
+      } else if ((t == "huy" || t == "duyet") && (chu("id") in doi)) thay("id", doi[chu("id")])
+      if (chu("yeu_cau") in doi) thay("yeu_cau", doi[chu("yeu_cau")])
+      print
+    }' "$1" "$2"
+}
+
+luu_lai() { # ghi nhận mọi thay đổi trong các file của CEO, không đụng file khác của kho
+  local f
+  set --
+  for f in mmo-data so-tay du-an .claude/settings.json .github/workflows/paygrid.yml .gitignore .gitattributes mmo.sh BAO-CAO.html CHAY-247.command CHAY-247.bat; do
+    [ -e "$f" ] && [ -n "$(git status --porcelain -- "$f")" ] && set -- "$@" "$f"
+  done
+  [ $# -eq 0 ] && return 0
+  git add -A -- "$@" && git commit -q -m "Sổ CEO $(date '+%Y-%m-%d %H:%M')" -- "$@"
+}
+
+tron() { # trộn FETCH_HEAD vào nhánh hiện tại (gọi khi giữ khóa, sau luu_lai)
+  local chung n f
+  git merge-base --is-ancestor FETCH_HEAD HEAD && return 0
+  git merge-base --is-ancestor HEAD FETCH_HEAD && { git merge -q --ff-only FETCH_HEAD; return; }
+  chung=$(git merge-base HEAD FETCH_HEAD) || return 1
+  n=$(git show "$chung:$SO_CAI" 2>/dev/null | wc -l | tr -d ' ')
+  tail -n +$((n + 1)) "$SO_CAI" >mmo-data/.cua-minh
+  git show "FETCH_HEAD:$SO_CAI" >mmo-data/.cua-kho 2>/dev/null
+  git merge -q --no-commit --no-ff -X ours FETCH_HEAD >/dev/null 2>&1
+  git rev-parse -q --verify MERGE_HEAD >/dev/null || return 1
+  git diff --name-only --diff-filter=U | while IFS= read -r f; do git add -A -- "$f"; done
+  if [ -s mmo-data/.cua-kho ]; then
+    noi_so mmo-data/.cua-kho mmo-data/.cua-minh >mmo-data/.moi && cat mmo-data/.moi >"$SO_CAI"
+  fi
+  rm -f mmo-data/.cua-minh mmo-data/.cua-kho mmo-data/.moi
+  git add -- "$SO_CAI" && git commit -q -m "Gộp sổ CEO từ hai nơi"
+}
+
 # ---------- lệnh ----------
 case $lenh in
   huong-dan | -h | --help) huong_dan ;;
@@ -216,6 +283,65 @@ case $lenh in
       [ -f $f ] && sed -E "s/^((set )?GIAY=)[0-9]+/\1$((ck * 60))/" $f >$f.tmp && cat $f.tmp >$f && rm -f $f.tmp
     done
     echo "Đã lưu: mục tiêu $mt đ/tháng, mỗi $ck phút một lượt."
+    ;;
+
+  cai-runner) # chỉ chạy được từ bản trong plugin
+    can_thu_muc
+    [ -f "$here/../assets/paygrid-runner.yml" ] || loi "lệnh này phải chạy từ bản trong plugin"
+    kho_git || loi "thư mục này chưa phải là một kho GitHub"
+    mkdir -p .github/workflows
+    cp "$here/../assets/paygrid-runner.yml" .github/workflows/paygrid.yml || loi "không chép được file"
+    echo "Đã tạo .github/workflows/paygrid.yml. Chạy 'bash mmo.sh dong-bo' để đưa lên GitHub."
+    ;;
+
+  dong-bo)
+    can_thu_muc
+    kho_git || loi "thư mục này không phải gốc của một kho git có origin nên không có gì để đồng bộ"
+    chan_kho_cong_khai
+    nhanh=$(git ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\([^[:space:]]*\).*|\1|p')
+    [ -n "$nhanh" ] || nhanh=main
+    git config user.email >/dev/null || { git config user.name "CEO MMO" && git config user.email "ceo-mmo@example.invalid"; }
+    [ "$(git rev-parse --is-shallow-repository)" = true ] && git fetch -q --unshallow origin
+    them_dong .gitignore 'mmo-data/.*'
+    them_dong .gitignore 'mmo-data/loi.txt'
+    them_dong .gitignore 'BAO-CAO-MOT-FILE.html'
+    them_dong .gitattributes '* -text'
+    them_dong .gitattributes 'mmo-data/*.js merge=union'
+    them_dong .gitattributes 'so-tay/** merge=union'
+    for lan in 1 2 3 4 5; do
+      co_kho=1
+      git fetch -q origin "$nhanh" 2>/dev/null || co_kho=
+      khoa
+      luu_lai || { mo_khoa; loi "không ghi nhận được thay đổi vào git"; }
+      if [ -n "$co_kho" ] && ! tron; then
+        git merge --abort 2>/dev/null
+        mo_khoa
+        loi "không gộp được sổ với bản trên kho. Dữ liệu trên máy này còn nguyên, chưa đẩy lên."
+      fi
+      mo_khoa
+      if git push -q origin "HEAD:refs/heads/$nhanh" 2>mmo-data/.loi-day; then
+        echo "Đã đồng bộ sổ với nhánh $nhanh."
+        exit 0
+      fi
+      sleep $((lan * 2))
+    done
+    loi "không đẩy được sổ lên nhánh $nhanh: $(tail -n 3 mmo-data/.loi-day)"
+    ;;
+
+  xuat) # một file HTML mang theo dữ liệu, mở được ở bất cứ đâu
+    can_thu_muc
+    grep -qx '<!--DU-LIEU-->' BAO-CAO.html || loi "BAO-CAO.html là bản cũ. Chạy /paygrid:setup để cập nhật."
+    {
+      sed '/^<!--DU-LIEU-->$/,$d' BAO-CAO.html
+      printf '<script>window.MMO_KEM={};window.mmo=function(d){MMO_KEM[MMO_TEN].push(d)};</script>\n'
+      { echo so-cai; ls mmo-data | sed -n 's/^\(chat-[0-9-]*\)\.js$/\1/p' | sort | tail -n 30; } | while IFS= read -r f; do
+        printf '<script>MMO_KEM[window.MMO_TEN="%s"]=[];\n' "$f"
+        sed 's/</\\u003c/g' "mmo-data/$f.js"
+        printf '</script>\n'
+      done
+      sed '1,/^<!--DU-LIEU-->$/d' BAO-CAO.html
+    } >BAO-CAO-MOT-FILE.html
+    echo "Đã xuất: $PWD/BAO-CAO-MOT-FILE.html (chứa số liệu và số tài khoản của chủ, chỉ gửi cho chủ)"
     ;;
 
   nhip)
@@ -331,7 +457,7 @@ case $lenh in
     [ -n "$bang_chung" ] || loi "thiếu --bang-chung. Bài học phải rút từ kết quả thật (con số, phản hồi của khách, dự án nào), không phải cảm giác."
     nd=$(than_bai) || exit 1
     nd=${nd//$'\n'/ }
-    [ $((${#nd} + ${#bang_chung})) -le 350 ] || loi "bài học quá dài: gói bài học và bằng chứng trong 350 ký tự để người sau đọc nhanh"
+    [ $(($(dai "$nd") + $(dai "$bang_chung"))) -le 350 ] || loi "bài học quá dài: gói bài học và bằng chứng trong 350 ký tự để người sau đọc nhanh"
     khoa
     id=$(ma_moi B baihoc)
     ghi_so "{\"t\":\"baihoc\",\"id\":\"$id\",\"ts\":\"$(now)\",\"cho\":\"$cho\",\"nd\":\"$(esc "$nd")\",\"bang_chung\":\"$(esc "$bang_chung")\"}"
@@ -358,6 +484,11 @@ case $lenh in
     thang=$(date +%Y-%m)
     hom_nay=$(date +%Y-%m-%d)
     echo "Bây giờ: $(date '+%Y-%m-%d %H:%M')"
+    case $noi_chay in
+      github) echo "NƠI CHẠY: GitHub Actions. Sổ được tự lưu sau lượt này, không cần chạy dong-bo." ;;
+      cloud) echo "NƠI CHẠY: phiên Claude trên cloud, máy này sẽ bị xóa. Phải chạy 'bash mmo.sh dong-bo' ở đầu và cuối lượt, không thì mất sổ." ;;
+      *) [ -f .github/workflows/paygrid.yml ] && echo "NƠI CHẠY: máy của chủ, dùng chung sổ với GitHub Actions. Chạy 'bash mmo.sh dong-bo' ở đầu và cuối lượt." ;;
+    esac
     echo "Doanh thu: hôm nay $(tong thu "$hom_nay") đ | tháng này $(tong thu "$thang") đ | tổng $(tong thu) đ"
     echo "Chi phí:   hôm nay $(tong chi "$hom_nay") đ | tháng này $(tong chi "$thang") đ | tổng $(tong chi) đ"
     echo "Mục tiêu tháng: $(cau_hinh_so muc_tieu) đ"

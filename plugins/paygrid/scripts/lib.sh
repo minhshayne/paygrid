@@ -3,6 +3,18 @@
 
 SO_CAI=mmo-data/so-cai.js
 
+# sed, awk, tr của macOS báo lỗi khi gặp byte lạ trong chế độ UTF-8: xử lý theo byte cho giống nhau ở mọi máy
+export LC_ALL=C
+
+# Runner chạy giờ UTC, "hôm nay" của chủ thì không: mặc định giờ Việt Nam, đổi bằng biến PAYGRID_TZ
+noi_chay=may
+[ "$GITHUB_ACTIONS" = true ] && noi_chay=github
+[ "$CLAUDE_CODE_REMOTE" = true ] && noi_chay=cloud
+[ $noi_chay != may ] && export TZ="${PAYGRID_TZ:-ICT-7}"
+
+# Số ký tự (không phải số byte) của một chuỗi UTF-8
+dai() { printf '%s' "$1" | tr -d '\200-\277' | wc -c | tr -d ' '; }
+
 now() {
   local t
   t=$(date +%Y-%m-%dT%H:%M:%S%z)

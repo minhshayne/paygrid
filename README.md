@@ -34,7 +34,7 @@ Cần có Claude Code (ứng dụng Claude trên máy tính, tab **Code**, hoặ
 
 Báo cáo đầy đủ là file `BAO-CAO.html` trong thư mục. Bấm đúp để mở, trang tự cập nhật khi đang mở.
 
-## Chạy 24/7
+## Chạy 24/7 trên máy của bạn
 
 Máy phải bật và không ngủ. Chọn **một** cách:
 
@@ -42,6 +42,32 @@ Máy phải bật và không ngủ. Chọn **một** cách:
 - Bấm đúp `CHAY-247.command` (Mac) hoặc `CHAY-247.bat` (Windows). Cần có bản dòng lệnh của Claude Code. Đóng cửa sổ để dừng.
 
 Mỗi lượt dùng hạn mức gói Claude của bạn. Muốn đỡ tốn, nhắn `/paygrid:ceo làm việc mỗi 2 tiếng một lần`.
+
+### Riêng cho máy Mac
+
+- Đặt thư mục `CEO-MMO` trong thư mục cá nhân, **không** đặt trong Documents, Desktop hay iCloud Drive.
+- File `CHAY-247.command` cần Claude Code bản dòng lệnh. Mở Terminal, dán dòng này, xong gõ `claude` để đăng nhập một lần:
+
+  ```bash
+  curl -fsSL https://claude.ai/install.sh | bash
+  ```
+
+- macOS báo không mở được file: vào System Settings, Privacy & Security, bấm **Open Anyway**.
+- File này tự giữ máy không ngủ, nhưng **gập nắp MacBook thì máy vẫn ngủ**. Hãy để mở nắp và cắm sạc.
+
+## Chạy trên runner, không cần bật máy
+
+Sổ sách được lưu trong một kho GitHub. Kho phải để **Private** vì có số tài khoản và doanh thu; gặp kho công khai, plugin từ chối chạy. Chọn **một** cách:
+
+**Phiên Claude trên cloud.** Thêm plugin tại [claude.ai/customize/plugins](https://claude.ai/customize/plugins) (chọn thêm marketplace `minhshayne/paygrid`), mở một phiên mới ở [claude.ai/code](https://claude.ai/code) với kho riêng tư đó, gõ `/paygrid:run`. CEO tạo lịch tự gọi lại, dày nhất 1 tiếng một lượt. Xem và tắt lịch tại [claude.ai/code/routines](https://claude.ai/code/routines).
+
+**GitHub Actions**, kể cả runner riêng của bạn:
+
+1. Mở Claude Code trên máy, trong bản sao của kho riêng tư, gõ `/paygrid:run github`.
+2. Chạy `claude setup-token`, rồi lưu mã nhận được vào Settings, Secrets and variables, Actions của kho với tên `CLAUDE_CODE_OAUTH_TOKEN`. Đừng dán mã này vào chat.
+3. Vào tab **Actions**, chọn **CEO MMO**, bấm **Run workflow** để chạy thử. Sau đó cứ 4 tiếng một lượt.
+
+Dùng runner riêng (Linux hoặc Mac): tạo biến `PAYGRID_RUNNER` với giá trị là nhãn của runner, ví dụ `self-hosted`. Không ở Việt Nam: tạo biến `PAYGRID_TZ`, ví dụ `Asia/Tokyo`.
 
 ## Tiền
 

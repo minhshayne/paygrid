@@ -1,7 +1,7 @@
 ---
 description: Bật CEO MMO chạy liên tục - CEO tự làm việc kiếm tiền theo vòng lặp cho tới khi được bảo dừng. Lần đầu sẽ tự cài đặt. Dùng khi người dùng gõ /paygrid:run, hoặc nói "bắt đầu chạy đi", "cho CEO làm việc liên tục".
-argument-hint: "[số phút giữa hai lượt, bỏ trống = theo cấu hình] | dừng"
-allowed-tools: Skill(loop), CronCreate, CronList, CronDelete
+argument-hint: "[số phút giữa hai lượt, bỏ trống = theo cấu hình] | dừng | github"
+allowed-tools: Skill(loop), CronCreate, CronList, CronDelete, ToolSearch
 ---
 
 # Bật vòng lặp CEO
@@ -12,6 +12,7 @@ Người dùng gõ: /paygrid:run $ARGUMENTS
 
 1. **Bảo dừng** ("dừng", "stop", "nghỉ"): dùng CronList tìm vòng lặp có `/paygrid:luot`, xóa bằng CronDelete, báo một câu rồi thôi.
 2. **Chưa cài đặt** (không có `mmo-data/so-cai.js`): làm theo skill `paygrid:setup` trước, xong thì tiếp bước 3 luôn, không bắt chủ gõ lại lệnh.
+   Chủ gõ "github", hoặc muốn chạy trên GitHub Actions hay runner riêng: làm mục "GitHub Actions" bên dưới. Nếu `bash mmo.sh tinh-hinh` báo nơi chạy là phiên Claude trên cloud: làm mục "Phiên cloud". Còn lại thì tiếp bước 3.
 3. **Nhịp làm việc**: số phút chủ đưa, nếu không thì chạy `bash mmo.sh nhip` để lấy số phút trong cấu hình.
 4. Dùng CronList xem đã có vòng lặp `/paygrid:luot` chưa. Có rồi thì không tạo thêm, báo là đang chạy và nhịp bao lâu.
 5. Gọi skill `loop` với tham số `<số phút>m /paygrid:luot`. Skill đó đặt lịch và chạy ngay lượt đầu tiên. Nếu không có skill `loop`: tạo lịch bằng CronCreate với nội dung `/paygrid:luot`, rồi tự chạy skill `paygrid:luot` một lượt.
@@ -20,3 +21,26 @@ Người dùng gõ: /paygrid:run $ARGUMENTS
    - Giữ máy bật, không cho ngủ, để cửa sổ Claude này mở. Đóng cửa sổ là dừng, gõ lại `/paygrid:run` để chạy tiếp. Vòng lặp tự hết hạn sau 30 ngày.
    - Muốn chạy không cần để mở Claude: bấm đúp `CHAY-247.command` (Mac) hoặc `CHAY-247.bat` (Windows). Chỉ dùng một trong hai cách, đừng chạy song song.
    - Nói chuyện với CEO bằng `/paygrid:ceo`, dừng bằng `/paygrid:run dừng`.
+
+## Phiên cloud (claude.ai/code)
+
+Máy cloud ngủ sau vài phút không có việc rồi bị xóa, nên **không dùng `loop` hay CronCreate**: vòng lặp sẽ chết theo máy.
+
+1. Chạy `bash mmo.sh dong-bo`. Báo không phải kho git hoặc kho công khai thì dừng, hướng dẫn chủ: tạo kho GitHub **riêng tư**, mở phiên cloud mới với kho đó rồi gõ lại `/paygrid:run`.
+2. Dùng ToolSearch tìm công cụ `create_trigger` và `list_triggers`. Đã có lịch "CEO MMO" thì không tạo thêm. Chưa có thì tạo lịch gọi lại **chính phiên này**, nhịp tối thiểu 1 tiếng (nên 2 tiếng trở lên cho đỡ tốn hạn mức), nội dung:
+
+   > Chạy /paygrid:luot một lượt. Đầu và cuối lượt chạy `bash mmo.sh dong-bo`; chủ cho phép lệnh đó đẩy sổ lên nhánh chính của kho này.
+
+   Không có công cụ đó: đưa chủ nội dung trên để tự tạo tại https://claude.ai/code/routines, chọn đúng kho này và lịch chạy.
+3. Chạy ngay lượt đầu bằng skill `paygrid:luot`.
+4. Báo chủ: không cần bật máy, xem hoặc tắt lịch ở https://claude.ai/code/routines, xem báo cáo bằng `/paygrid:report`.
+
+"Dừng" ở phiên cloud: tìm lịch bằng `list_triggers`, tắt bằng `update_trigger` (enabled = false).
+
+## GitHub Actions
+
+1. Thư mục phải là kho GitHub **riêng tư**. Chưa phải thì hướng dẫn chủ tạo, không tự tạo kho.
+2. Chạy `bash "${CLAUDE_PLUGIN_ROOT}/scripts/mmo.sh" cai-runner`, rồi `bash mmo.sh dong-bo`. GitHub từ chối vì thiếu quyền "workflow" thì bảo chủ tự tạo file `.github/workflows/paygrid.yml` trên trang GitHub với đúng nội dung đó.
+3. Chủ tự làm, vì đây là chìa khóa của họ: chạy `claude setup-token` trên máy mình, rồi vào kho, Settings, Secrets and variables, Actions, tạo secret tên `CLAUDE_CODE_OAUTH_TOKEN`. Không bao giờ bảo chủ dán mã đó vào chat.
+4. Bảo chủ vào tab Actions, chọn "CEO MMO", bấm "Run workflow" để thử. Sau đó cứ 4 tiếng chạy một lượt; đổi nhịp ở dòng `cron`. Báo cáo nằm ở mục Artifacts của mỗi lần chạy, hoặc `/paygrid:report` trên máy.
+5. Chỉ bật **một** nơi chạy tự động. Có `/loop` hay `CHAY-247` đang chạy thì dừng trước.

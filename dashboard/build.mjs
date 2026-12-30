@@ -34,6 +34,7 @@ const html = `<!doctype html>
 </head>
 <body>
 <div id="goc"></div>
+<!--DU-LIEU-->
 <script>${js}</script>
 </body>
 </html>

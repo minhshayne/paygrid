@@ -7,6 +7,8 @@ P=$goc/plugins/paygrid
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 cd "$T" || exit 1
+# Kết quả không được phụ thuộc máy chạy test có phải runner hay không
+unset GITHUB_ACTIONS CLAUDE_CODE_REMOTE CLAUDE_PROJECT_DIR
 hong=0 so=0
 
 dung() { # dung "tên" lệnh... : phải thành công
@@ -121,7 +123,11 @@ bang 'mã quyết định không trùng' 11 "$(doc 'new Set(D.filter(d=>d.t=="qu
 # launcher, với lệnh claude giả
 mkdir -p "$T/nha/.local/bin"
 gia() { printf '#!/bin/sh\n%s\n' "$1" >"$T/nha/.local/bin/claude"; chmod +x "$T/nha/.local/bin/claude"; }
-chay() { HOME=$T/nha MMO_THUC=1 timeout 3 "$B" ./CHAY-247.command </dev/null 2>&1; }
+# "sleep" giả tắt launcher ngay khi nó bắt đầu nghỉ; "open" giả để không bật trình duyệt
+printf '#!/bin/sh\nkill $PPID\n' >"$T/nha/.local/bin/sleep"
+printf '#!/bin/sh\n' >"$T/nha/.local/bin/open"
+chmod +x "$T/nha/.local/bin/sleep" "$T/nha/.local/bin/open"
+chay() { HOME=$T/nha MMO_THUC=1 "$B" ./CHAY-247.command </dev/null 2>&1; }
 gia 'echo "this workspace has not been trusted" >&2'
 bang 'launcher dừng khi chưa tin cậy thư mục' 1 "$(chay | grep -c 'chưa được tin cậy')"
 gia 'echo "goi: $*"'
@@ -133,6 +139,49 @@ bang 'launcher lỗi thì thử lại sau' 1 "$(chay | grep -c 'không chạy đ
 truoc=$(cat mmo-data/*.js | wc -c)
 dung 'cài lại' "$B" "$P/scripts/mmo.sh" khoi-tao --ten khác --von 999999999
 bang 'cài lại giữ nguyên dữ liệu' "$truoc" "$(cat mmo-data/*.js | wc -c)"
+
+bang 'đếm ký tự, không đếm byte, kể cả khi máy không khai báo ngôn ngữ' 0 "$(noi_dung "$(printf 'ế%.0s' $(seq 1 300))" bai-hoc --cho ceo --bang-chung x >/dev/null 2>&1; echo $?)"
+
+# báo cáo một file
+printf 'có </script> và <!-- trong lời nhắn' | mmo noi --tu ceo --toi user
+dung 'xuất một file' mmo xuat
+bang 'bản một file: dữ liệu đủ, không làm vỡ trang' "$(doc 'D.length')" "$(node -e 'const h=require("fs").readFileSync("BAO-CAO-MOT-FILE.html","utf8");globalThis.window=globalThis;for(const m of h.split("<div id=\"goc\"></div>")[1].split("</script>").slice(0,-2))(0,eval)(m.slice(m.indexOf("<script>")+8));console.log(Object.values(MMO_KEM).flat().length)')"
+
+# runner: hai nơi dùng chung một kho
+export GIT_CONFIG_GLOBAL=$T/gitconfig GIT_CONFIG_NOSYSTEM=1
+git config --global init.defaultBranch main
+git init -q --bare "$T/kho.git"
+mkdir "$T/a" && cd "$T/a" && git init -q && git remote add origin "$T/kho.git"
+"$B" "$P/scripts/mmo.sh" khoi-tao --ten A --von 1000 >/dev/null
+echo 'của người khác' >rieng.txt
+dung 'đồng bộ lần đầu vào kho trống' mmo dong-bo
+bang 'không đưa file lạ lên kho' 0 "$(git ls-files | grep -c rieng.txt)"
+mmo du-an --id x --ten X --trang-thai dang-ban >/dev/null
+mmo thu --so-tien 100 --du-an x --noi-dung a --bang-chung b >/dev/null
+dung 'đồng bộ lần hai' mmo dong-bo
+git clone -q --depth 1 "file://$T/kho.git" "$T/b" # runner thường tải bản rút gọn
+mmo thu --so-tien 20 --du-an x --noi-dung a2 --bang-chung b >/dev/null
+echo '- chủ dặn A' >>so-tay/CEO.md
+dung 'nơi A đẩy trước' mmo dong-bo
+cd "$T/b"
+mmo thu --so-tien 3 --du-an x --noi-dung b2 --bang-chung b >/dev/null
+mmo thu --so-tien 5000 --du-an x --noi-dung 'nhầm' --bang-chung b >/dev/null
+mmo huy --id M3 --ly-do nhầm >/dev/null
+noi_dung 'cần vốn' xin --loai von --so-tien 7 --tieu-de v >/dev/null
+mmo duyet --id R1 --ket-qua dong-y >/dev/null
+mkdir -p so-tay && echo '- ghi chú B' >>so-tay/CEO.md
+dung 'nơi B gộp rồi đẩy' mmo dong-bo
+bang 'mã không trùng sau khi gộp' 'M1 M2 M3 M4' "$(doc 'D.filter(d=>/^(thu|chi)$/.test(d.t)).map(d=>d.id).join(" ")')"
+bang 'hủy và góp vốn vẫn đúng khoản sau khi đánh lại mã' 1130 "$(mmo tinh-hinh | sed -n 's/^QUỸ[^:]*: \([0-9]*\) .*/\1/p')"
+bang 'sổ tay giữ lời của cả hai nơi' 2 "$(grep -c 'chủ dặn A\|ghi chú B' so-tay/CEO.md)"
+cd "$T/a"
+dung 'nơi A nhận lại' mmo dong-bo
+bang 'hai nơi giống hệt nhau' '' "$(diff "$T/a/mmo-data/so-cai.js" "$T/b/mmo-data/so-cai.js" 2>&1)"
+dung 'tạo workflow' "$B" "$P/scripts/mmo.sh" cai-runner
+bang 'runner tính ngày theo giờ Việt Nam' '+07:00' "$(CLAUDE_CODE_REMOTE=true "$B" -c '. mmo-data/lib.sh; t=$(now); echo "${t#"${t%??????}"}"')"
+bang 'nhắc đồng bộ khi ở trên cloud' 1 "$(CLAUDE_CODE_REMOTE=true "$B" mmo.sh tinh-hinh | grep -c 'dong-bo')"
+cd "$T"
+sai 'thư mục thường thì không đồng bộ' 'không phải gốc' mmo dong-bo
 
 echo "$((so - hong))/$so đạt"
 [ $hong -eq 0 ]
