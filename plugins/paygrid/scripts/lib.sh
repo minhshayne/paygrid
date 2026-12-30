@@ -34,22 +34,41 @@ esc() {
 }
 
 # Mỗi lần chỉ một tiến trình được ghi: nhiều nhân viên AI có thể ghi cùng lúc.
+# Trong khóa có tên người giữ. Chỉ phá khóa khi cùng một người giữ quá lâu và tiến trình đó đã chết
+# (máy tắt đột ngột...), không phá chỉ vì mình phải xếp hàng lâu.
+KHOA=mmo-data/.khoa
+ten_khoa="$$.$RANDOM$RANDOM"
+
 khoa() {
-  local i=0
-  while ! mkdir mmo-data/.khoa 2>/dev/null; do
+  local i=0 giu truoc= gioi_han=${KHOA_CHO:-100}
+  while ! mkdir $KHOA 2>/dev/null; do
+    giu=
+    read -r giu 2>/dev/null <$KHOA/ai
+    [ "$giu" = "$truoc" ] || i=0
+    truoc=$giu
     i=$((i + 1))
-    if [ $i -ge 100 ]; then
-      # Khóa bị bỏ lại từ tiến trình đã chết (máy tắt đột ngột...)
-      rmdir mmo-data/.khoa 2>/dev/null
-      i=0
+    if [ $i -ge "$gioi_han" ]; then
+      # Quá 6 lần ngưỡng thì phá cả khi còn sống: số tiến trình có thể đã được máy cấp cho chương trình khác
+      if [ $i -ge $((gioi_han * 6 + 600)) ] || [ -z "$giu" ] || ! kill -0 "${giu%%.*}" 2>/dev/null; then
+        [ $i -ge $((gioi_han * 6 + 600)) ] && rmdir $KHOA-don 2>/dev/null
+        if mkdir $KHOA-don 2>/dev/null; then
+          giu=
+          read -r giu 2>/dev/null <$KHOA/ai
+          [ "$giu" = "$truoc" ] && rm -rf $KHOA
+          rmdir $KHOA-don 2>/dev/null
+        fi
+      fi
     fi
     sleep 0.1
   done
-  trap 'rmdir mmo-data/.khoa 2>/dev/null' EXIT
+  echo "$ten_khoa" >$KHOA/ai
+  trap mo_khoa EXIT
 }
 
 mo_khoa() {
-  rmdir mmo-data/.khoa 2>/dev/null
+  local giu=
+  read -r giu 2>/dev/null <$KHOA/ai
+  [ "$giu" = "$ten_khoa" ] && rm -rf $KHOA
   trap - EXIT
 }
 

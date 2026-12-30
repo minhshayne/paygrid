@@ -142,6 +142,18 @@ bang 'cài lại giữ nguyên dữ liệu' "$truoc" "$(cat mmo-data/*.js | wc -
 
 bang 'đếm ký tự, không đếm byte, kể cả khi máy không khai báo ngôn ngữ' 0 "$(noi_dung "$(printf 'ế%.0s' $(seq 1 300))" bai-hoc --cho ceo --bang-chung x >/dev/null 2>&1; echo $?)"
 
+# khóa ghi: xếp hàng lâu thì vẫn chờ, chỉ phá khóa của tiến trình đã chết
+mkdir "$T/k" && cd "$T/k" && "$B" "$P/scripts/mmo.sh" khoi-tao --ten K >/dev/null
+for i in $(seq 1 25); do noi_dung x quyet-dinh --tieu-de "$i" >/dev/null & done 2>/dev/null
+(export KHOA_CHO=1; for i in $(seq 1 25); do noi_dung x quyet-dinh --tieu-de "$i" >/dev/null & done; wait)
+wait
+bang 'thiếu kiên nhẫn không làm trùng mã' '50 50' "$(doc 'D.filter(d=>d.t=="quyetdinh").length+" "+new Set(D.filter(d=>d.t=="quyetdinh").map(d=>d.id)).size')"
+(exit 0) & chet=$!; wait $chet
+mkdir mmo-data/.khoa && echo "$chet.1" >mmo-data/.khoa/ai
+KHOA_CHO=3 dung 'khóa bị bỏ lại thì tự gỡ' noi_dung x quyet-dinh --tieu-de sau
+bang 'không để lại khóa' '' "$(ls -A mmo-data | grep khoa)"
+cd "$T"
+
 # báo cáo một file
 printf 'có </script> và <!-- trong lời nhắn' | mmo noi --tu ceo --toi user
 dung 'xuất một file' mmo xuat

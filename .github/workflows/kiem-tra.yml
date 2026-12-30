@@ -22,6 +22,8 @@ jobs:
       - name: Safari mở được báo cáo
         if: runner.os == 'macOS'
         timeout-minutes: 3
+        env:
+          ANH: ${{ runner.temp }}
         run: |
           mkdir "$HOME/CEO-MMO" && cd "$HOME/CEO-MMO"
           /bin/bash "$GITHUB_WORKSPACE/plugins/paygrid/scripts/mmo.sh" khoi-tao --ten "Xưởng số"
@@ -29,6 +31,12 @@ jobs:
           /bin/bash mmo.sh thu --so-tien 123000 --du-an x --noi-dung a --bang-chung b
           /bin/bash mmo.sh xuat
           node "$GITHUB_WORKSPACE/tests/safari.mjs" "$HOME/CEO-MMO"
+      - uses: actions/upload-artifact@v4
+        if: failure() && runner.os == 'macOS'
+        with:
+          name: safari
+          path: ${{ runner.temp }}/*.png
+          if-no-files-found: ignore
       - name: Claude Code cài được plugin
         if: always()
         run: |
