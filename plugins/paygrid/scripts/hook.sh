@@ -22,14 +22,16 @@ esac
 phien=$(printf '%s' "$raw" | sed -n 's/^{"session_id":"\([^"]*\)".*/\1/p')
 # Hai dấu, mỗi dấu mang mã phiên:
 #   .mot-minh   không có chủ ngồi trước máy: không được hỏi, không chờ hộp xin quyền
-#   .dang-luot  CEO đang trong một lượt chưa xong: "<phiên> <giờ bắt đầu> <số lần bị giữ mà không làm gì> <số dòng sổ> <số báo cáo lúc bắt đầu>"
+#   .dang-luot  CEO đang trong một lượt chưa xong: "<phiên> <giờ bắt đầu> <số lần bị giữ mà không làm gì> <số dòng sổ> <số báo cáo lúc bắt đầu> <số việc kéo khách lúc bắt đầu>"
 MOT_MINH=mmo-data/.mot-minh
 DANG_LUOT=mmo-data/.dang-luot
 mot_minh() { [ -n "$phien" ] && [ "$(cat $MOT_MINH 2>/dev/null)" = "$phien" ]; }
 so_dong() { cat mmo-data/*.js | wc -l | tr -d ' '; }
 vao_luot() {
+  # Repository giữ bản sao mmo.sh: plugin lên phiên bản mới thì chép lại, khỏi phải cài tay
+  cmp -s "$here/mmo.sh" mmo.sh || bash "$here/mmo.sh" cap-nhat >/dev/null 2>&1
   printf '%s' "$phien" >$MOT_MINH
-  echo "$phien $(date +%s) 0 $(so_dong) $(so_bao_cao)" >$DANG_LUOT
+  echo "$phien $(date +%s) 0 $(so_dong) $(so_bao_cao) $(so_keo_khach)" >$DANG_LUOT
 }
 tu_choi() { # từ chối một công cụ, kèm lời chỉ dẫn
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$(esc "$1")"
@@ -43,7 +45,9 @@ case $raw in
       *'"prompt":"/paygrid:run'*'dừng'* | *'"prompt":"/paygrid:run'*'stop'* | *'"prompt":"/paygrid:run'*'nghỉ'* | \
         *'"prompt":"dừng'* | *'"prompt":"Dừng'* | *'"prompt":"stop'* | *'"prompt":"Stop'*) rm -f $MOT_MINH $DANG_LUOT ;;
       *'"prompt":"'*'/paygrid:luot'*) vao_luot ;;
-      *'"prompt":"/paygrid:run'*) printf '%s' "$phien" >$MOT_MINH ;;
+      *'"prompt":"/paygrid:run'*'github'*) printf '%s' "$phien" >$MOT_MINH ;;
+      # Gõ run là phải làm một lượt thật, không chỉ xem lịch rồi báo cáo
+      *'"prompt":"/paygrid:run'*) vao_luot ;;
       # nhân viên chạy nền báo về, không phải chủ gõ
       *'<task-notification>'* | *'"prompt":"Another Claude session sent a message'* | *'[Subagent hand-back]'* | *'"prompt":"<agent-message'*) ;;
       *) mot_minh && rm -f $MOT_MINH ;;
@@ -67,8 +71,8 @@ case $raw in
 
   # CEO định kết thúc khi lượt chưa xong: giữ lại làm tiếp. Lối ra đúng là "bash mmo.sh nghi".
   *'"hook_event_name":"Stop"'*)
-    p= bat_dau= dung_im= dong_cu= bao_cao_cu=
-    read -r p bat_dau dung_im dong_cu bao_cao_cu 2>/dev/null <$DANG_LUOT
+    p= bat_dau= dung_im= dong_cu= bao_cao_cu= keo_cu=
+    read -r p bat_dau dung_im dong_cu bao_cao_cu keo_cu 2>/dev/null <$DANG_LUOT
     [ -n "$p" ] && [ "$p" = "$phien" ] || exit 0
     # Nhân viên đang chạy nền: họ xong thì phiên tự chạy tiếp. Chỉ còn một người thì nhắc giao thêm, mỗi khi sổ có gì mới
     dang_chay=$(printf '%s' "$raw" | grep -o '"type":"subagent"' | wc -l | tr -d ' ')
@@ -81,13 +85,13 @@ case $raw in
       rm -f $DANG_LUOT
       exit 0
     fi
-    echo "$phien $bat_dau $dung_im $dong $bao_cao_cu" >$DANG_LUOT
+    echo "$phien $bat_dau $dung_im $dong $bao_cao_cu $keo_cu" >$DANG_LUOT
     printf '%s' "$phien" >$MOT_MINH
     if [ "$dang_chay" = 1 ]; then
       printf '{"decision":"block","reason":"%s"}\n' "$(esc "Chỉ còn một nhân viên đang làm. Giao thêm 1-2 việc độc lập chạy song song (dự án khác, kênh khác, khâu khác), rồi mới dừng chờ họ báo về. Thật sự không có việc nào làm song song được thì cứ dừng chờ.")"
       exit 0
     fi
-    printf '{"decision":"block","reason":"%s"}\n' "$(esc "Lượt chưa xong, đừng dừng ở đây. Nếu bạn vừa hỏi chủ điều gì thì tự trả lời luôn. $TU_QUYET Bây giờ giao ngay 2-3 nhân viên làm song song những việc gần đồng tiền nhất, đừng để dành cho lượt sau. Chủ chưa trả lời, hay chưa có kênh kéo khách, không phải lý do nghỉ: đó là việc phải giải. Chỉ khi đã có 2 dự án đang bán và không còn gì đáng làm thì cập nhật so-tay/CEO.md, chạy bash mmo.sh nghi --ly-do \"...\" rồi kết thúc.")"
+    printf '{"decision":"block","reason":"%s"}\n' "$(esc "Lượt chưa xong, đừng dừng ở đây. Nếu bạn vừa hỏi chủ điều gì thì tự trả lời luôn. $TU_QUYET Bây giờ giao ngay 2-3 nhân viên làm song song những việc gần đồng tiền nhất, đừng để dành cho lượt sau. Chủ chưa trả lời, hay chưa có kênh kéo khách, không phải lý do nghỉ: đó là việc phải giải. Chưa có người dùng thì đừng chờ: giao marketing, sản xuất, tài khoản kéo khách, tự thực hiện rồi ghi bash mmo.sh keo-khach. Chỉ khi đã có 2 dự án đang bán, lượt này đã kéo khách và không còn gì đáng làm thì cập nhật so-tay/CEO.md, chạy bash mmo.sh nghi --ly-do \"...\" rồi kết thúc.")"
     exit 0
     ;;
 

@@ -16,6 +16,8 @@ Lệnh (chạy trong thư mục làm việc):
   quyet-dinh --tieu-de T [--du-an ID] <<lý do Ghi một quyết định
   du-an --id ID --ten T --trang-thai TT [--ghi-chu G]
         TT: y-tuong | dang-lam | dang-ban | tam-dung | dung
+  keo-khach --du-an ID --kenh K --link URL <<đã làm gì, đo bằng gì
+        Ghi một việc ĐÃ LÀM để người lạ biết tới sản phẩm. URL là nơi việc đó đã ra ngoài; bản nháp không tính.
   dang-web --du-an ID                         Đăng thư mục du-an/ID/web/ lên mạng, không cần tài khoản. Chạy lại để cập nhật
   go-web --du-an ID                           Gỡ trang đó xuống
   xin --loai viec --vi nhan-tien|phap-ly --tieu-de T [--du-an ID] <<hướng dẫn
@@ -27,7 +29,7 @@ Lệnh (chạy trong thư mục làm việc):
   chi --so-tien N --du-an ID --noi-dung ND [--ngay YYYY-MM-DD]
         CEO toàn quyền chi trong quỹ. Ghi TRƯỚC khi trả tiền; bị từ chối nếu quỹ không đủ.
   huy --id M1 --ly-do L                       Hủy một dòng thu/chi ghi nhầm
-  nghi --ly-do L                              Kết thúc lượt. Chỉ được khi có 2 dự án đang bán và lượt này đã có người làm việc
+  nghi --ly-do L                              Kết thúc lượt. Chỉ được khi có 2 dự án đang bán, lượt này đã có người làm việc và có việc kéo khách mới
   dong-bo                                     Lưu sổ vào repository của chủ và nhận phần mới từ nơi khác
   xuat                                        Báo cáo thành một file mang theo dữ liệu
 Chỉ chủ mới được quyết định (Claude sẽ hỏi lại trước khi chạy):
@@ -43,14 +45,14 @@ H
 lenh=${1:-huong-dan}
 [ $# -gt 0 ] && shift
 tu= toi= tieu_de= du_an= id= ten= trang_thai= ghi_chu= loai= so_tien= noi_dung= bang_chung=
-vi= goc= ngay= ly_do= ket_qua= loi_chu= muc_tieu= chu_ky= cho= von= nhan_tien=
+kenh= link= vi= goc= ngay= ly_do= ket_qua= loi_chu= muc_tieu= chu_ky= cho= von= nhan_tien=
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || loi "thiếu giá trị cho $1"
   case $1 in
     --tu) tu=$2 ;; --toi) toi=$2 ;; --tieu-de) tieu_de=$2 ;; --du-an) du_an=$2 ;; --id) id=$2 ;;
     --ten) ten=$2 ;; --trang-thai) trang_thai=$2 ;; --ghi-chu) ghi_chu=$2 ;; --loai) loai=$2 ;;
     --so-tien) so_tien=$2 ;; --noi-dung) noi_dung=$2 ;; --bang-chung) bang_chung=$2 ;;
-    --vi) vi=$2 ;; --goc) goc=$2 ;; --ngay) ngay=$2 ;; --cho) cho=$2 ;; --von) von=$2 ;; --ly-do) ly_do=$2 ;;
+    --kenh) kenh=$2 ;; --link) link=$2 ;; --vi) vi=$2 ;; --goc) goc=$2 ;; --ngay) ngay=$2 ;; --cho) cho=$2 ;; --von) von=$2 ;; --ly-do) ly_do=$2 ;;
     --ket-qua) ket_qua=$2 ;; --loi) loi_chu=$2 ;; --nhan-tien) nhan_tien=$2 ;;
     --muc-tieu) muc_tieu=$2 ;; --chu-ky) chu_ky=$2 ;;
     *) loi "không hiểu tham số $1 (xem: bash mmo.sh huong-dan)" ;;
@@ -347,8 +349,8 @@ case $lenh in
   nghi)
     can_thu_muc
     can ly-do "$ly_do"
-    p= bat_dau= bao_cao_cu=
-    read -r p bat_dau _ _ bao_cao_cu 2>/dev/null <mmo-data/.dang-luot
+    p= bat_dau= bao_cao_cu= keo_cu=
+    read -r p bat_dau _ _ bao_cao_cu keo_cu 2>/dev/null <mmo-data/.dang-luot
     # Chưa hết giờ của lượt thì chỉ được nghỉ khi đã có việc làm thật và hai dự án đang bán, chờ thị trường trả lời
     if [ -n "$bat_dau" ] && [ $(($(date +%s) - bat_dau)) -lt $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
       dang_ban=$(awk '
@@ -359,6 +361,7 @@ case $lenh in
         END { for (i in t) if (t[i] == "dang-ban") c++; print c + 0 }' "$SO_CAI")
       [ "$dang_ban" -ge 2 ] || loi "chưa được nghỉ: mới có $dang_ban dự án đang bán, cần ít nhất 2 (tạm dừng, ý tưởng, đang làm đều không tính). Chủ chưa trả lời hay chưa có kênh kéo khách không phải lý do nghỉ. Chọn phương án khá nhất đang có, giao 2-3 nhân viên làm song song ngay bây giờ."
       [ "$(so_bao_cao)" -gt "${bao_cao_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa nhân viên nào làm gì. Giao 2-3 việc song song: đo kết quả dự án đang bán, sửa điểm nghẽn, mở thêm kênh hoặc dự án mới."
+      [ "$(so_keo_khach)" -gt "${keo_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa làm gì để người lạ biết tới sản phẩm. Chưa có người dùng là việc phải làm, không phải thứ để chờ. Giao paygrid:marketing, paygrid:san-xuat, paygrid:tai-khoan song song, tự làm ngay cách khả thi nhất (trang mới nhắm câu người ta hay tìm, báo IndexNow, nút chia sẻ, kênh công cụ tự đăng được), rồi ghi bằng: bash mmo.sh keo-khach --du-an ID --kenh ... --link https://..."
     fi
     khoa
     ghi_chat "{\"t\":\"noi\",\"ts\":\"$(now)\",\"tu\":\"ceo\",\"toi\":\"user\",\"nd\":\"$(esc "Nghỉ tới lượt sau: $ly_do")\"}"
@@ -445,6 +448,23 @@ case $lenh in
     ghi_chat "{\"t\":\"noi\",\"ts\":\"$(now)\",\"tu\":\"$tu\",\"toi\":\"$toi\",\"nd\":\"$(esc "$nd")\"}"
     ;;
 
+  keo-khach)
+    can_thu_muc
+    can du-an "$du_an"
+    du_an_tuy_chon
+    can kenh "$kenh"
+    case $link in
+      http://?* | https://?*) ;;
+      *) loi "--link phải là địa chỉ nơi việc này đã ra ngoài (trang đã đăng, bài đã lên, trang đã báo công cụ tìm kiếm). Bản nháp chờ người đăng không tính." ;;
+    esac
+    nd=$(than_bai) || exit 1
+    khoa
+    khoa_trung="\"du_an\":\"$du_an\",\"kenh\":\"$(esc "$kenh")\",\"link\":\"$(esc "$link")\""
+    grep -qF "$khoa_trung" "$SO_CAI" && loi "việc này đã làm rồi. Xem nó có ra người không, rồi thử kênh khác, nội dung khác hoặc trang khác."
+    ghi_so "{\"t\":\"keokhach\",\"ts\":\"$(now)\",$khoa_trung,\"nd\":\"$(esc "$nd")\"}"
+    ghi_chat "{\"t\":\"noi\",\"ts\":\"$(now)\",\"tu\":\"ceo\",\"toi\":\"user\",\"nd\":\"$(esc "Kéo khách ($du_an, $kenh): $link")\"}"
+    echo "Đã ghi việc kéo khách cho $du_an"
+    ;;
   quyet-dinh)
     can_thu_muc
     can tieu-de "$tieu_de"
@@ -605,6 +625,10 @@ case $lenh in
         d[i] = $0
       }
       END { if (!n) print "(chưa có)"; for (k = 1; k <= n; k++) { s = d[thu_tu[k]]; sub(/^mmo\(/, "", s); sub(/\);$/, "", s); print s } }' "$SO_CAI"
+    echo
+    echo "== 8 việc kéo khách gần nhất (đừng lặp lại; xem cái nào ra người) =="
+    grep '^mmo({"t":"keokhach"' "$SO_CAI" | tail -n 8 | sed 's/^mmo(//; s/);$//'
+    [ "$(so_keo_khach)" -gt 0 ] || echo "(CHƯA LÀM GÌ để người lạ biết tới: đây là việc số 1)"
     echo
     echo "== Yêu cầu đang chờ chủ =="
     awk '

@@ -166,6 +166,13 @@ bang 'phanh: quá giờ thì cho nghỉ' '' "$(PAYGRID_LUOT_PHUT=0 het p1)"
 nhac p1 '/paygrid:luot'
 nhac p1 '/paygrid:run dừng'
 bang 'chủ bảo dừng là dừng' '' "$(het p1)"
+nhac p1 '/paygrid:run github'
+bang 'cài chạy GitHub thì không ép làm lượt' '' "$(het p1)"
+echo '# bản cũ' >mmo.sh
+nhac p1 '/paygrid:run'
+bang 'gõ run là vào một lượt thật' 1 "$(het p1 | grep -c '"block"')"
+dung 'bản sao mmo.sh cũ được tự cập nhật' cmp mmo.sh "$P/scripts/mmo.sh"
+nhac p1 '/paygrid:run dừng'
 bang 'các hook này không ghi vào sổ' "$n" "$(doc 'D.length')"
 mkdir "$T/khac"
 gui '{"hook_event_name":"SubagentStop","agent_type":"x","last_assistant_message":"y"}' "$T/khac"
@@ -221,6 +228,12 @@ mmo du-an --id d2 --ten D2 --trang-thai dang-ban >/dev/null
 echo "p $(date +%s) 0 1 0" >mmo-data/.dang-luot
 sai 'chưa ai làm gì thì chưa được nghỉ' 'chưa nhân viên nào' mmo nghi --ly-do 'chờ'
 printf '%s' '{"hook_event_name":"SubagentStop","agent_type":"paygrid:sale","last_assistant_message":"x"}' | CLAUDE_PROJECT_DIR=$PWD "$B" "$P/scripts/hook.sh"
+sai 'chưa kéo khách thì chưa được nghỉ' 'người lạ' mmo nghi --ly-do 'chờ'
+keo() { printf 'đo sau 3 ngày' | mmo keo-khach --du-an d --kenh indexnow --link "$1"; }
+sai 'bản nháp không phải kéo khách' 'địa chỉ' keo du-an/d/bai.md
+dung 'ghi việc kéo khách' keo 'https://vi-du.deed.page/a'
+sai 'không ghi lại việc cũ' 'đã làm rồi' keo 'https://vi-du.deed.page/a'
+bang 'kéo khách hiện trong tình hình' 1 "$(mmo tinh-hinh | grep -c '"t":"keokhach"')"
 dung 'hết việc thì nghỉ' mmo nghi --ly-do 'chờ khách "A"'
 bang 'nghỉ là hết lượt, có ghi lý do' 'Nghỉ tới lượt sau: chờ khách "A"|0' "$(doc 'D.filter(d=>d.toi=="user").pop().nd')|$(ls -A mmo-data | grep -c dang-luot)"
 bang 'không để lại khóa' '' "$(ls -A mmo-data | grep khoa)"

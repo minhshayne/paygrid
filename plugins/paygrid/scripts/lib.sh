@@ -87,6 +87,8 @@ ghi_chat() {
 
 so_bao_cao() { cat mmo-data/chat-*.js 2>/dev/null | grep -c '"hook_event_name":"SubagentStop"'; } # nhân viên đã báo cáo mấy lần
 
+so_keo_khach() { grep -c '^mmo({"t":"keokhach"' mmo-data/so-cai.js; } # việc kéo khách đã làm
+
 BAI_HOC_TOI_DA=12
 
 doc_bai_hoc() { # doc_bai_hoc <nghề>... : các bài học mới nhất, mỗi bài một dòng

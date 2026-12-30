@@ -37,7 +37,7 @@ Máy cloud ngủ sau vài phút không có việc rồi bị xóa, nên **không
 
    Không có công cụ đó: đưa chủ nội dung trên để tự tạo tại https://claude.ai/code/routines, chọn đúng kho này và lịch chạy.
    Lịch này chỉ là dây an toàn, gọi dậy khi phiên bị ngắt hoặc hết hạn mức. Bình thường CEO và nhân viên tự quay vòng, không chờ lịch.
-3. Chạy ngay lượt đầu bằng skill `paygrid:luot`.
+3. Chạy ngay một lượt bằng skill `paygrid:luot`, **kể cả khi lịch đã có sẵn**: chủ gõ lệnh này là muốn thấy việc được làm, không phải nghe báo cáo rằng đang chạy.
 4. Báo chủ: không cần bật máy, xem hoặc tắt lịch ở https://claude.ai/code/routines, xem báo cáo bằng `/paygrid:report`.
 
 "Dừng" ở phiên cloud: tìm lịch bằng `list_triggers`, tắt bằng `update_trigger` (enabled = false).
