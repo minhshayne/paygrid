@@ -48,8 +48,9 @@ khoa() {
     truoc=$giu
     i=$((i + 1))
     if [ $i -ge "$gioi_han" ]; then
-      # Quá 6 lần ngưỡng thì phá cả khi còn sống: số tiến trình có thể đã được máy cấp cho chương trình khác
-      if [ $i -ge $((gioi_han * 6 + 600)) ] || [ -z "$giu" ] || ! kill -0 "${giu%%.*}" 2>/dev/null; then
+      # Chưa thấy tên người giữ thường là họ vừa lấy khóa, chưa kịp ghi tên: coi như còn sống.
+      # Quá hơn một phút thì phá cả khi còn sống: số tiến trình có thể đã được máy cấp cho chương trình khác.
+      if [ $i -ge $((gioi_han * 6 + 600)) ] || { [ -n "$giu" ] && ! kill -0 "${giu%%.*}" 2>/dev/null; }; then
         [ $i -ge $((gioi_han * 6 + 600)) ] && rmdir $KHOA-don 2>/dev/null
         if mkdir $KHOA-don 2>/dev/null; then
           giu=
