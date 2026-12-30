@@ -25,14 +25,17 @@ phien=$(printf '%s' "$raw" | sed -n 's/^{"session_id":"\([^"]*\)".*/\1/p')
 #   .dang-luot  CEO đang trong một lượt chưa xong: "<phiên> <giờ bắt đầu> <số lần bị giữ mà không làm gì> <số dòng sổ> <số báo cáo lúc bắt đầu> <số việc kéo khách lúc bắt đầu>"
 MOT_MINH=mmo-data/.mot-minh
 DANG_LUOT=mmo-data/.dang-luot
+DANG_CHAY=mmo-data/.dang-chay # công ty đang được bật (chủ chưa bảo dừng)
 mot_minh() { [ -n "$phien" ] && [ "$(cat $MOT_MINH 2>/dev/null)" = "$phien" ]; }
 so_dong() { cat mmo-data/*.js | wc -l | tr -d ' '; }
 vao_luot() {
   # Repository giữ bản sao mmo.sh: plugin lên phiên bản mới thì chép lại, khỏi phải cài tay
   cmp -s "$here/mmo.sh" mmo.sh || bash "$here/mmo.sh" cap-nhat >/dev/null 2>&1
   printf '%s' "$phien" >$MOT_MINH
-  echo "$phien $(date +%s) 0 $(so_dong) $(so_bao_cao) $(so_keo_khach)" >$DANG_LUOT
+  : >$DANG_CHAY
+  ghi_luot
 }
+ghi_luot() { echo "$phien $(date +%s) 0 $(so_dong) $(so_bao_cao) $(so_keo_khach)" >$DANG_LUOT; }
 tu_choi() { # từ chối một công cụ, kèm lời chỉ dẫn
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$(esc "$1")"
   exit 0
@@ -43,7 +46,13 @@ case $raw in
   *'"hook_event_name":"UserPromptSubmit"'*)
     case $raw in
       *'"prompt":"/paygrid:run'*'dừng'* | *'"prompt":"/paygrid:run'*'stop'* | *'"prompt":"/paygrid:run'*'nghỉ'* | \
-        *'"prompt":"dừng'* | *'"prompt":"Dừng'* | *'"prompt":"stop'* | *'"prompt":"Stop'*) rm -f $MOT_MINH $DANG_LUOT ;;
+        *'"prompt":"dừng'* | *'"prompt":"Dừng'* | *'"prompt":"stop'* | *'"prompt":"Stop'* | \
+        *'"prompt":"/paygrid:ceo dừng'* | *'"prompt":"/paygrid:ceo stop'* | *'"prompt":"/paygrid:ceo nghỉ'*) rm -f $MOT_MINH $DANG_LUOT $DANG_CHAY ;;
+      # Chủ nhắn CEO khi công ty đang chạy: trả lời xong phải làm tiếp. Chưa đặt .mot-minh để hộp xác nhận vốn, tài khoản còn hiện
+      *'"prompt":"/paygrid:ceo'*)
+        mot_minh && rm -f $MOT_MINH
+        [ -f $DANG_CHAY ] && ghi_luot
+        ;;
       *'"prompt":"'*'/paygrid:luot'*) vao_luot ;;
       *'"prompt":"/paygrid:run'*'github'*) printf '%s' "$phien" >$MOT_MINH ;;
       # Gõ run là phải làm một lượt thật, không chỉ xem lịch rồi báo cáo
@@ -91,7 +100,7 @@ case $raw in
       printf '{"decision":"block","reason":"%s"}\n' "$(esc "Chỉ còn một nhân viên đang làm. Giao thêm 1-2 việc độc lập chạy song song (dự án khác, kênh khác, khâu khác), rồi mới dừng chờ họ báo về. Thật sự không có việc nào làm song song được thì cứ dừng chờ.")"
       exit 0
     fi
-    printf '{"decision":"block","reason":"%s"}\n' "$(esc "Lượt chưa xong, đừng dừng ở đây. Nếu bạn vừa hỏi chủ điều gì thì tự trả lời luôn. $TU_QUYET Bây giờ giao ngay 2-3 nhân viên làm song song những việc gần đồng tiền nhất, đừng để dành cho lượt sau. Chủ chưa trả lời, hay chưa có kênh kéo khách, không phải lý do nghỉ: đó là việc phải giải. Chưa có người dùng thì đừng chờ: giao marketing, sản xuất, tài khoản kéo khách, tự thực hiện rồi ghi bash mmo.sh keo-khach. Chỉ khi đã có 2 dự án đang bán, lượt này đã kéo khách và không còn gì đáng làm thì cập nhật so-tay/CEO.md, chạy bash mmo.sh nghi --ly-do \"...\" rồi kết thúc.")"
+    printf '{"decision":"block","reason":"%s"}\n' "$(esc "Lượt chưa xong, đừng dừng ở đây. Nếu bạn vừa hỏi chủ điều gì thì tự trả lời luôn. $TU_QUYET Bây giờ giao ngay 2-3 nhân viên làm song song những việc gần đồng tiền nhất, đừng để dành cho lượt sau. Chủ chưa trả lời, hay chưa có kênh kéo khách, không phải lý do nghỉ: đó là việc phải giải. Chưa có người dùng thì đừng chờ: giao marketing, sản xuất, tài khoản kéo khách, tự thực hiện rồi ghi bash mmo.sh keo-khach. Chỉ khi đã có 2 dự án đang bán, lượt này đã kéo khách và không còn gì đáng làm thì cập nhật so-tay/CEO.md, chạy bash mmo.sh nghi --ly-do \"...\" rồi kết thúc. Chủ dặn tiết kiệm token nghĩa là dùng nhân viên model rẻ và giao việc gọn, không phải ngừng làm. Không giao việc cho chủ. Trước khi kết thúc vì bất cứ lý do gì, có công cụ send_later thì hẹn 10 phút nữa gửi /paygrid:luot vào phiên này.")"
     exit 0
     ;;
 

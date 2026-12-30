@@ -77,6 +77,7 @@ const s = require('http').createServer((q, r) => { const b = []; q.on('data', d 
   const th = Buffer.concat(b), slug = (q.url.match(/slug=([^&]*)/) || q.url.match(/sites\/(.*)/))[1]
   fs.appendFileSync(log, [q.method, slug, q.headers.authorization || '-', th.length ? z.gunzipSync(th).includes('Xin chào') : ''].join('|') + '\n')
   if (slug.startsWith('hong')) return r.end('{"ok":false,"error":"deed_tok_lo"}')
+  if (slug.endsWith('/visits')) return r.end('{"visitors":3,"auth":"' + q.headers.authorization + '"}')
   r.end(JSON.stringify({ ok: true, url: `https://${slug}.deed.page/`, ...(q.method == 'PUT' && !q.headers.authorization && { token: 'deed_tok_bi-mat' }) })) }) })
 s.listen(0, '127.0.0.1', () => fs.writeFileSync(log + '.cong', String(s.address().port)))
 JS
@@ -88,8 +89,9 @@ mkdir -p du-an/abc/web && echo 'Xin chào' >du-an/abc/web/index.html
 ra=$(mmo dang-web --du-an abc)
 bang 'đăng trang, không lộ chìa khóa' '1 0' "$(grep -c 'https://abc-[0-9]*.deed.page/' <<<"$ra") $(grep -rl 'deed_tok' mmo-data/*.js | wc -l | tr -d ' ')"
 dung 'cập nhật trang' mmo dang-web --du-an abc
+bang 'xem được lượt vào trang, che chìa khóa' '{"visitors":3,"auth":"Bearer ***"}' "$(mmo luot-xem --du-an abc | tail -1)"
 dung 'gỡ trang' mmo go-web --du-an abc
-bang 'cùng một địa chỉ, đúng chìa khóa' 'PUT|S|-|true PUT|S|Bearer deed_tok_bi-mat|true DELETE|S|Bearer deed_tok_bi-mat|' "$(sed 's/abc-[0-9]*/S/' "$T/web.log" | paste -sd ' ' -)"
+bang 'cùng một địa chỉ, đúng chìa khóa' 'PUT|S|-|true PUT|S|Bearer deed_tok_bi-mat|true GET|S/visits|Bearer deed_tok_bi-mat| DELETE|S|Bearer deed_tok_bi-mat|' "$(sed 's/abc-[0-9]*/S/' "$T/web.log" | paste -sd ' ' -)"
 ln -s ../../../mmo-data du-an/abc/web/so
 sai 'không đăng nhầm sổ qua liên kết' 'trỏ ra ngoài' mmo dang-web --du-an abc
 rm du-an/abc/web/so
@@ -173,6 +175,15 @@ nhac p1 '/paygrid:run'
 bang 'gõ run là vào một lượt thật' 1 "$(het p1 | grep -c '"block"')"
 dung 'bản sao mmo.sh cũ được tự cập nhật' cmp mmo.sh "$P/scripts/mmo.sh"
 nhac p1 '/paygrid:run dừng'
+nhac p1 '/paygrid:ceo tình hình sao rồi'
+bang 'công ty đã dừng thì nhắn CEO không tự chạy lại' '' "$(het p1)"
+nhac p1 '/paygrid:run'
+rm mmo-data/.dang-luot
+nhac p1 '/paygrid:ceo thử thị trường nước ngoài'
+bang 'đang chạy, chủ nhắn CEO: hộp xác nhận vẫn hiện cho chủ' 0 "$(ls -A mmo-data | grep -c mot-minh)"
+bang 'và trả lời xong vẫn phải làm tiếp' 1 "$(het p1 | grep -c '"block"')"
+nhac p1 '/paygrid:ceo dừng'
+bang 'bảo CEO dừng là dừng' '' "$(het p1)"
 bang 'các hook này không ghi vào sổ' "$n" "$(doc 'D.length')"
 mkdir "$T/khac"
 gui '{"hook_event_name":"SubagentStop","agent_type":"x","last_assistant_message":"y"}' "$T/khac"
@@ -217,6 +228,7 @@ bang 'thiếu kiên nhẫn không làm trùng mã' '50 50' "$(doc 'D.filter(d=>d
 (exit 0) & chet=$!; wait $chet
 echo "$chet.1" >mmo-data/.khoa-ghi
 KHOA_CHO=3 dung 'khóa bị bỏ lại thì tự gỡ' noi_dung x quyet-dinh --tieu-de sau
+mmo cau-hinh --nhan-tien 'VCB 1 A' >/dev/null # đã có nơi nhận tiền thì mới đòi dự án đang bán
 echo "p $(date +%s) 0 1 0" >mmo-data/.dang-luot
 mmo du-an --id d --ten D --trang-thai dang-ban >/dev/null
 mmo du-an --id d2 --ten D2 --trang-thai tam-dung >/dev/null
@@ -236,6 +248,15 @@ sai 'không ghi lại việc cũ' 'đã làm rồi' keo 'https://vi-du.deed.page
 bang 'kéo khách hiện trong tình hình' 1 "$(mmo tinh-hinh | grep -c '"t":"keokhach"')"
 dung 'hết việc thì nghỉ' mmo nghi --ly-do 'chờ khách "A"'
 bang 'nghỉ là hết lượt, có ghi lý do' 'Nghỉ tới lượt sau: chờ khách "A"|0' "$(doc 'D.filter(d=>d.toi=="user").pop().nd')|$(ls -A mmo-data | grep -c dang-luot)"
+mkdir "$T/m" && cd "$T/m" && "$B" "$P/scripts/mmo.sh" khoi-tao --ten M >/dev/null
+# chưa có nơi nhận tiền: không đòi dự án đang bán, vẫn đòi có người làm và có kéo khách
+echo "p $(date +%s) 0 1 0 0" >mmo-data/.dang-luot
+sai 'chưa ai làm thì vẫn chưa được nghỉ' 'chưa nhân viên nào' mmo nghi --ly-do x
+printf '%s' '{"hook_event_name":"SubagentStop","agent_type":"paygrid:sale","last_assistant_message":"x"}' | CLAUDE_PROJECT_DIR=$PWD "$B" "$P/scripts/hook.sh"
+mmo du-an --id n --ten N --trang-thai dang-lam >/dev/null
+printf 'đo' | mmo keo-khach --du-an n --kenh indexnow --link https://vi-du.deed.page/n >/dev/null
+dung 'chưa có nơi nhận tiền thì làm xong là nghỉ được' mmo nghi --ly-do x
+cd "$T/k"
 bang 'không để lại khóa' '' "$(ls -A mmo-data | grep khoa)"
 cd "$T"
 

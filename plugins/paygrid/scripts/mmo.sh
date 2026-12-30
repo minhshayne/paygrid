@@ -20,6 +20,7 @@ Lệnh (chạy trong thư mục làm việc):
         Ghi một việc ĐÃ LÀM để người lạ biết tới sản phẩm. URL là nơi việc đó đã ra ngoài; bản nháp không tính.
   dang-web --du-an ID                         Đăng thư mục du-an/ID/web/ lên mạng, không cần tài khoản. Chạy lại để cập nhật
   go-web --du-an ID                           Gỡ trang đó xuống
+  luot-xem --du-an ID                         Xem số người vào trang đã đăng (7 ngày gần nhất)
   xin --loai viec --vi nhan-tien|phap-ly --tieu-de T [--du-an ID] <<hướng dẫn
         Nhờ chủ một việc. Chỉ hai loại này: nơi nhận tiền, hoặc việc pháp luật bắt chính chủ làm.
   xin --loai von --so-tien N --tieu-de T [--du-an ID] <<lý do    Xin chủ góp thêm vốn vào quỹ
@@ -29,7 +30,7 @@ Lệnh (chạy trong thư mục làm việc):
   chi --so-tien N --du-an ID --noi-dung ND [--ngay YYYY-MM-DD]
         CEO toàn quyền chi trong quỹ. Ghi TRƯỚC khi trả tiền; bị từ chối nếu quỹ không đủ.
   huy --id M1 --ly-do L                       Hủy một dòng thu/chi ghi nhầm
-  nghi --ly-do L                              Kết thúc lượt. Chỉ được khi có 2 dự án đang bán, lượt này đã có người làm việc và có việc kéo khách mới
+  nghi --ly-do L                              Kết thúc lượt. Chỉ được khi lượt này đã có người làm việc và có việc kéo khách mới (đã có nơi nhận tiền thì thêm: 2 dự án đang bán)
   dong-bo                                     Lưu sổ vào repository của chủ và nhận phần mới từ nơi khác
   xuat                                        Báo cáo thành một file mang theo dữ liệu
 Chỉ chủ mới được quyết định (Claude sẽ hỏi lại trước khi chạy):
@@ -346,6 +347,18 @@ case $lenh in
     case $tra in *'"ok":true'*) echo "Đã gỡ trang $ten_trang." ;; *) loi "không gỡ được trang: $(printf '%s' "$tra" | che_khoa)" ;; esac
     ;;
 
+  luot-xem)
+    can_thu_muc
+    can du-an "$du_an"
+    du_an_tuy_chon
+    ten_trang=$(lay_khoa "trang:$du_an")
+    [ -n "$ten_trang" ] || loi "dự án $du_an chưa đăng trang nào"
+    tra=$(goi_web "$WEB_API/v1/sites/$ten_trang/visits") || loi "không gọi được deed.page: $(printf '%s' "$tra" | che_khoa)"
+    case $tra in *'"ok":false'* | *'"error":'*) loi "không xem được lượt truy cập: $(printf '%s' "$tra" | che_khoa)" ;; esac
+    echo "Lượt vào trang $du_an (số đếm có thể thiếu, gồm cả lượt công ty tự thử):"
+    printf '%s\n' "$tra" | sed 's/deed_tok_[A-Za-z0-9_-]*/***/g' | cut -c1-2000
+    ;;
+
   nghi)
     can_thu_muc
     can ly-do "$ly_do"
@@ -353,13 +366,19 @@ case $lenh in
     read -r p bat_dau _ _ bao_cao_cu keo_cu 2>/dev/null <mmo-data/.dang-luot
     # Chưa hết giờ của lượt thì chỉ được nghỉ khi đã có việc làm thật và hai dự án đang bán, chờ thị trường trả lời
     if [ -n "$bat_dau" ] && [ $(($(date +%s) - bat_dau)) -lt $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
-      dang_ban=$(awk '
-        index($0, "mmo({\"t\":\"duan\"") == 1 {
-          match($0, /"id":"[^"]*"/); i = substr($0, RSTART + 6, RLENGTH - 7)
-          match($0, /"trang_thai":"[^"]*"/); t[i] = substr($0, RSTART + 14, RLENGTH - 15)
-        }
-        END { for (i in t) if (t[i] == "dang-ban") c++; print c + 0 }' "$SO_CAI")
-      [ "$dang_ban" -ge 2 ] || loi "chưa được nghỉ: mới có $dang_ban dự án đang bán, cần ít nhất 2 (tạm dừng, ý tưởng, đang làm đều không tính). Chủ chưa trả lời hay chưa có kênh kéo khách không phải lý do nghỉ. Chọn phương án khá nhất đang có, giao 2-3 nhân viên làm song song ngay bây giờ."
+      # Chưa có nơi nhận tiền thì chưa bán được gì: đòi "đang bán" lúc đó là khóa CEO trong một cửa không bao giờ mở
+      case $(cau_hinh_chu) in
+        *'"nhan_tien":""'*) ;;
+        *)
+          dang_ban=$(awk '
+            index($0, "mmo({\"t\":\"duan\"") == 1 {
+              match($0, /"id":"[^"]*"/); i = substr($0, RSTART + 6, RLENGTH - 7)
+              match($0, /"trang_thai":"[^"]*"/); t[i] = substr($0, RSTART + 14, RLENGTH - 15)
+            }
+            END { for (i in t) if (t[i] == "dang-ban") c++; print c + 0 }' "$SO_CAI")
+          [ "$dang_ban" -ge 2 ] || loi "chưa được nghỉ: mới có $dang_ban dự án đang bán, cần ít nhất 2 (tạm dừng, ý tưởng, đang làm đều không tính). Chủ chưa trả lời hay chưa có kênh kéo khách không phải lý do nghỉ. Chọn phương án khá nhất đang có, giao 2-3 nhân viên làm song song ngay bây giờ."
+          ;;
+      esac
       [ "$(so_bao_cao)" -gt "${bao_cao_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa nhân viên nào làm gì. Giao 2-3 việc song song: đo kết quả dự án đang bán, sửa điểm nghẽn, mở thêm kênh hoặc dự án mới."
       [ "$(so_keo_khach)" -gt "${keo_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa làm gì để người lạ biết tới sản phẩm. Chưa có người dùng là việc phải làm, không phải thứ để chờ. Giao paygrid:marketing, paygrid:san-xuat, paygrid:tai-khoan song song, tự làm ngay cách khả thi nhất (trang mới nhắm câu người ta hay tìm, báo IndexNow, nút chia sẻ, kênh công cụ tự đăng được), rồi ghi bằng: bash mmo.sh keo-khach --du-an ID --kenh ... --link https://..."
     fi

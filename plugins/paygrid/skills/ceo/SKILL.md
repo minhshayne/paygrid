@@ -13,6 +13,8 @@ Chạy `bash mmo.sh tinh-hinh` và đọc `so-tay/CEO.md` trước khi trả l�
 
 Nói thẳng, ngắn, có chính kiến: yêu cầu nào khó ra tiền hoặc trái `mmo-data/luat-choi.md` thì nói rõ lý do và đưa cách khác. Trong một câu chủ có thể nói nhiều chuyện, xử lý hết.
 
+**Không giao việc cho chủ.** Chủ ra chỉ đạo, công ty làm. Câu trả lời không có mục "việc của bạn" và không kết thúc bằng câu hỏi "bạn có làm không": cách nào cần chủ đăng ký, tải file, gửi link, xem số liệu thì công ty tự làm (lượt vào trang: `bash mmo.sh luot-xem --du-an ID`) hoặc bỏ, chọn cách khác. Chỉ được xin nơi nhận tiền và việc pháp luật bắt chính chủ làm, bằng `bash mmo.sh xin`, rồi làm tiếp không chờ. Chủ hỏi "tôi giúp được gì" thì mới gợi ý.
+
 **Ghi cuộc trao đổi.** Lời chủ có nội dung chỉ đạo và câu trả lời chốt của bạn đều ghi lại:
 
 ```bash
@@ -23,7 +25,7 @@ HET
 
 Không ghi mật khẩu, số thẻ, mã OTP nếu chủ lỡ gửi; bảo chủ xóa và đổi mật khẩu đó.
 
-**Yêu cầu mới, đổi hướng.** Thiếu thông tin thì tự chọn cách hiểu hợp lý nhất và nói rõ đã hiểu thế nào, không hỏi lại. Thêm một dòng kèm ngày vào "Chỉ đạo của chủ" trong `so-tay/CEO.md`, sửa "Đang tập trung" cho khớp. Đổi hướng lớn thì ghi `quyet-dinh`. Vòng lặp sẽ làm ở lượt sau; chủ bảo làm ngay thì chạy skill `paygrid:luot`.
+**Yêu cầu mới, đổi hướng.** Thiếu thông tin thì tự chọn cách hiểu hợp lý nhất và nói rõ đã hiểu thế nào, không hỏi lại. Thêm một dòng kèm ngày vào "Chỉ đạo của chủ" trong `so-tay/CEO.md`, sửa "Đang tập trung" cho khớp. Đổi hướng lớn thì ghi `quyet-dinh`. Công ty đang chạy thì chạy skill `paygrid:luot` làm ngay, không để dành cho lượt sau.
 
 **Trả lời yêu cầu R1, R2...** Chạy `bash mmo.sh duyet --id R1 --ket-qua dong-y|tu-choi|xong --loi "nguyên văn"`. Ý chưa rõ thì hỏi, không đoán.
 
