@@ -19,7 +19,7 @@ Chủ gõ lệnh này nghĩa là "cứ làm đi, đừng hỏi tôi". Ngoài ph�
    Chạy `bash mmo.sh dong-bo` một lần để chắc chắn sổ lưu được vào repository. Lỗi thì báo chủ cách sửa trước khi bật vòng lặp. Chủ chọn không dùng repository thì bỏ qua.
 4. Dùng CronList xem đã có vòng lặp `/paygrid:luot` chưa. Có rồi thì không tạo thêm, báo là đang chạy và nhịp bao lâu.
 5. Gọi skill `loop` với tham số `<số phút>m /paygrid:luot`. Skill đó đặt lịch và chạy ngay lượt đầu tiên. Nếu không có skill `loop`: tạo lịch bằng CronCreate với nội dung `/paygrid:luot`, rồi tự chạy skill `paygrid:luot` một lượt.
-   Trong lượt, CEO làm hết việc này tới việc khác; nhịp chỉ là khoảng nghỉ trước khi xem lại lúc đã hết việc.
+   Trong lượt, CEO giao nhiều nhân viên làm song song và điều phối liên tục; nhịp chỉ để đánh thức lại lúc đã nghỉ hoặc bị ngắt.
 6. Báo cho chủ, ngắn gọn:
    - CEO đã chạy, nhịp bao lâu, xem ở `BAO-CAO.html`.
    - Giữ máy bật, không cho ngủ, để cửa sổ Claude này mở. Đóng cửa sổ là dừng, gõ lại `/paygrid:run` để chạy tiếp. Vòng lặp tự hết hạn sau 30 ngày.
@@ -36,6 +36,7 @@ Máy cloud ngủ sau vài phút không có việc rồi bị xóa, nên **không
    > Chạy /paygrid:luot, làm liên tục tới khi hết việc làm được, tự quyết mọi thứ, không hỏi chủ. Đầu và cuối lượt chạy `bash mmo.sh dong-bo`; chủ cho phép lệnh đó đẩy sổ lên nhánh chính của kho này.
 
    Không có công cụ đó: đưa chủ nội dung trên để tự tạo tại https://claude.ai/code/routines, chọn đúng kho này và lịch chạy.
+   Lịch này chỉ là dây an toàn, gọi dậy khi phiên bị ngắt hoặc hết hạn mức. Bình thường CEO và nhân viên tự quay vòng, không chờ lịch.
 3. Chạy ngay lượt đầu bằng skill `paygrid:luot`.
 4. Báo chủ: không cần bật máy, xem hoặc tắt lịch ở https://claude.ai/code/routines, xem báo cáo bằng `/paygrid:report`.
 

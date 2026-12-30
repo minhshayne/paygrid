@@ -149,7 +149,11 @@ bang 'trong lượt: không được hỏi chủ' deny "$(goi p1 AskUserQuestion
 bang 'trong lượt: không khép lượt bằng câu hỏi' deny "$(goi p1 WrapUp '{"recap":"x","ask":"A?"}' | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).hookSpecificOutput.permissionDecision')"
 bang 'khép lượt không kèm câu hỏi thì được' '' "$(goi p1 WrapUp '{"recap":"x"}')"
 bang 'chưa xong mà dừng thì bị giữ lại' block "$(het p1 | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).decision')"
-bang 'đang chờ nhân viên chạy nền thì không giữ' '' "$(het p1 '{"id":"a","type":"subagent","status":"running"}')"
+mot='{"id":"a","type":"subagent","status":"running"}'
+bang 'hai nhân viên đang chạy thì được dừng chờ' '' "$(het p1 "$mot,$mot")"
+bang 'một nhân viên, sổ không có gì mới: cứ chờ' '' "$(het p1 "$mot")"
+noi_dung 'x' noi --tu ceo --toi user >/dev/null; n=$((n + 1))
+bang 'một nhân viên, vừa có việc mới xong: nhắc giao thêm' 1 "$(het p1 "$mot" | grep -c 'Chỉ còn một nhân viên')"
 bang 'cửa sổ khác không bị giữ' '' "$(het p2)"
 nhac p1 '/paygrid:report'
 bang 'chủ chen ngang: trả lời xong vẫn làm tiếp' 1 "$(het p1 | grep -c '"block"')"
@@ -206,15 +210,17 @@ bang 'thiếu kiên nhẫn không làm trùng mã' '50 50' "$(doc 'D.filter(d=>d
 (exit 0) & chet=$!; wait $chet
 echo "$chet.1" >mmo-data/.khoa-ghi
 KHOA_CHO=3 dung 'khóa bị bỏ lại thì tự gỡ' noi_dung x quyet-dinh --tieu-de sau
-sai 'chưa có dự án thì chưa được nghỉ' 'chưa được nghỉ' mmo nghi --ly-do 'hết việc'
-mmo du-an --id d --ten D --trang-thai dang-lam >/dev/null
-echo "p $(date +%s) 0 1" >mmo-data/.dang-luot
-sai 'mới một dự án thì chưa được nghỉ' 'mở dự án thứ hai' mmo nghi --ly-do 'chờ'
+echo "p $(date +%s) 0 1 0" >mmo-data/.dang-luot
+mmo du-an --id d --ten D --trang-thai dang-ban >/dev/null
+mmo du-an --id d2 --ten D2 --trang-thai tam-dung >/dev/null
+sai 'dự án tạm dừng không tính' 'mới có 1 dự án đang bán' mmo nghi --ly-do 'chờ'
 export PAYGRID_LUOT_PHUT=0
-dung 'hết giờ thì được nghỉ dù mới một dự án' mmo nghi --ly-do 'chờ'
+dung 'hết giờ thì được nghỉ' mmo nghi --ly-do 'chờ'
 unset PAYGRID_LUOT_PHUT
 mmo du-an --id d2 --ten D2 --trang-thai dang-ban >/dev/null
-echo "p $(date +%s) 0 1" >mmo-data/.dang-luot
+echo "p $(date +%s) 0 1 0" >mmo-data/.dang-luot
+sai 'chưa ai làm gì thì chưa được nghỉ' 'chưa nhân viên nào' mmo nghi --ly-do 'chờ'
+printf '%s' '{"hook_event_name":"SubagentStop","agent_type":"paygrid:sale","last_assistant_message":"x"}' | CLAUDE_PROJECT_DIR=$PWD "$B" "$P/scripts/hook.sh"
 dung 'hết việc thì nghỉ' mmo nghi --ly-do 'chờ khách "A"'
 bang 'nghỉ là hết lượt, có ghi lý do' 'Nghỉ tới lượt sau: chờ khách "A"|0' "$(doc 'D.filter(d=>d.toi=="user").pop().nd')|$(ls -A mmo-data | grep -c dang-luot)"
 bang 'không để lại khóa' '' "$(ls -A mmo-data | grep khoa)"

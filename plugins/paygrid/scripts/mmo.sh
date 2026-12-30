@@ -27,7 +27,7 @@ Lệnh (chạy trong thư mục làm việc):
   chi --so-tien N --du-an ID --noi-dung ND [--ngay YYYY-MM-DD]
         CEO toàn quyền chi trong quỹ. Ghi TRƯỚC khi trả tiền; bị từ chối nếu quỹ không đủ.
   huy --id M1 --ly-do L                       Hủy một dòng thu/chi ghi nhầm
-  nghi --ly-do L                              Kết thúc lượt làm việc khi thật sự hết việc làm được
+  nghi --ly-do L                              Kết thúc lượt. Chỉ được khi có 2 dự án đang bán và lượt này đã có người làm việc
   dong-bo                                     Lưu sổ vào repository của chủ và nhận phần mới từ nơi khác
   xuat                                        Báo cáo thành một file mang theo dữ liệu
 Chỉ chủ mới được quyết định (Claude sẽ hỏi lại trước khi chạy):
@@ -347,22 +347,24 @@ case $lenh in
   nghi)
     can_thu_muc
     can ly-do "$ly_do"
-    song=$(awk '
-      index($0, "mmo({\"t\":\"duan\"") == 1 {
-        match($0, /"id":"[^"]*"/); i = substr($0, RSTART + 6, RLENGTH - 7)
-        match($0, /"trang_thai":"[^"]*"/); t[i] = substr($0, RSTART + 14, RLENGTH - 15)
-      }
-      END { for (i in t) if (t[i] != "dung") c++; print c + 0 }' "$SO_CAI")
-    [ "$song" -gt 0 ] || loi "chưa được nghỉ: công ty chưa có dự án nào đang sống. Hãy tìm ý tưởng, tự chọn một cái và bắt tay làm."
-    p= bat_dau=
-    read -r p bat_dau _ 2>/dev/null <mmo-data/.dang-luot
-    if [ "$song" -lt 2 ] && [ -n "$bat_dau" ] && [ $(($(date +%s) - bat_dau)) -lt $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
-      loi "chưa được nghỉ: mới có 1 dự án và nó đang phải chờ. Hãy mở dự án thứ hai, chọn thứ công ty tự làm được nhiều nhất, và làm cho tới khi cũng phải chờ."
+    p= bat_dau= bao_cao_cu=
+    read -r p bat_dau _ _ bao_cao_cu 2>/dev/null <mmo-data/.dang-luot
+    # Chưa hết giờ của lượt thì chỉ được nghỉ khi đã có việc làm thật và hai dự án đang bán, chờ thị trường trả lời
+    if [ -n "$bat_dau" ] && [ $(($(date +%s) - bat_dau)) -lt $((${PAYGRID_LUOT_PHUT:-240} * 60)) ]; then
+      dang_ban=$(awk '
+        index($0, "mmo({\"t\":\"duan\"") == 1 {
+          match($0, /"id":"[^"]*"/); i = substr($0, RSTART + 6, RLENGTH - 7)
+          match($0, /"trang_thai":"[^"]*"/); t[i] = substr($0, RSTART + 14, RLENGTH - 15)
+        }
+        END { for (i in t) if (t[i] == "dang-ban") c++; print c + 0 }' "$SO_CAI")
+      [ "$dang_ban" -ge 2 ] || loi "chưa được nghỉ: mới có $dang_ban dự án đang bán, cần ít nhất 2 (tạm dừng, ý tưởng, đang làm đều không tính). Chủ chưa trả lời hay chưa có kênh kéo khách không phải lý do nghỉ. Chọn phương án khá nhất đang có, giao 2-3 nhân viên làm song song ngay bây giờ."
+      [ "$(so_bao_cao)" -gt "${bao_cao_cu:-0}" ] || loi "chưa được nghỉ: lượt này chưa nhân viên nào làm gì. Giao 2-3 việc song song: đo kết quả dự án đang bán, sửa điểm nghẽn, mở thêm kênh hoặc dự án mới."
     fi
     khoa
     ghi_chat "{\"t\":\"noi\",\"ts\":\"$(now)\",\"tu\":\"ceo\",\"toi\":\"user\",\"nd\":\"$(esc "Nghỉ tới lượt sau: $ly_do")\"}"
     rm -f mmo-data/.dang-luot
     echo "Đã khép lượt. Lưu sổ (dong-bo) nếu cần, rồi kết thúc bằng báo cáo ngắn, không đặt câu hỏi."
+    [ $noi_chay != cloud ] || echo "Trước khi kết thúc: dùng ToolSearch tìm công cụ send_later, hẹn 10 phút nữa gửi lại vào phiên này nội dung '/paygrid:luot'. Không có công cụ đó thì thôi, lịch mỗi giờ sẽ gọi."
     ;;
 
   cai-runner) # chỉ chạy được từ bản trong plugin

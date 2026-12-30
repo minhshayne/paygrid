@@ -45,7 +45,13 @@ Báo cáo đầy đủ: trên máy, bấm đúp `BAO-CAO.html` trong thư mục,
 
 ## CEO tự quyết, không dừng lại hỏi
 
-Sau lần hỏi duy nhất lúc cài đặt, CEO làm việc liên tục: xong việc này sang việc khác, tự chọn hướng đi, giá, tên, nội dung. Nó chỉ nghỉ khi mọi dự án đều đang chờ kết quả bên ngoài, rồi tự quay lại ở nhịp sau.
+Sau lần hỏi duy nhất lúc cài đặt, công ty chạy như một guồng máy:
+
+1. CEO giao 2 tới 3 nhân viên AI làm **song song**.
+2. Ai xong thì báo về, CEO kiểm tra, ghi sổ và giao ngay việc tiếp theo.
+3. Cứ thế quay vòng. CEO chỉ được nghỉ khi đã có 2 dự án đang bán và chờ thị trường trả lời, rồi khoảng 10 phút sau tự quay lại (trên cloud).
+
+Lịch mỗi giờ trên cloud chỉ là dây an toàn, để gọi dậy khi phiên bị ngắt hoặc hết hạn mức.
 
 - Thứ chỉ bạn mới có (nơi nhận tiền, góp vốn, việc pháp luật bắt chính chủ làm) được ghi ở tab **Cần bạn**. CEO không đứng chờ, rảnh lúc nào bạn làm lúc đó, rồi báo bằng `/paygrid:ceo`.
 - Việc này được chặn bằng hệ thống chứ không chỉ dặn bằng lời: trong lượt làm việc, CEO không mở được hộp câu hỏi, và định dừng giữa chừng thì bị gọi làm tiếp.
